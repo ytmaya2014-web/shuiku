@@ -1,0 +1,84 @@
+<view class="container">
+
+  <!-- Hero -->
+  <view class="hero-card" wx:if="{{featured}}" bindtap="openArticle" data-article="{{featured}}">
+    <view class="hero-bg">
+      <view class="hero-overlay">
+        <view class="hero-tag">{{featuredTag}}</view>
+        <view class="hero-title">{{featured.title_cn}}</view>
+        <view class="hero-sub">{{featured.title_en}}</view>
+        <view class="hero-meta">EDITOR'S PICK · {{featured.read_time}} MIN READ</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Audio strip -->
+  <view class="audio-strip">
+    <view class="audio-play-btn">
+      <view class="audio-play-icon"></view>
+    </view>
+    <view class="audio-info">
+      <view class="audio-title">为什么高山泉水更甜</view>
+      <view class="audio-sub">DAILY WATER · 每日水知识</view>
+    </view>
+    <view class="audio-dur">60"</view>
+  </view>
+
+  <!-- Category nav -->
+  <scroll-view class="cat-nav" scroll-x>
+    <view class="cat-list">
+      <view
+        wx:for="{{categories}}"
+        wx:key="key"
+        class="cat-item {{activeTag === item.key ? 'active' : ''}}"
+        bindtap="switchTag"
+        data-tag="{{item.key}}"
+      >
+        <view class="cat-en">{{item.en}}</view>
+        <view class="cat-cn">{{item.cn}}</view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- Article directory -->
+  <view class="dir-zone">
+    <block wx:for="{{articles}}" wx:key="id">
+      <!-- Card A: full image (every 3rd item starting from 0) -->
+      <view wx:if="{{index % 3 === 0}}" class="card-a" bindtap="openArticle" data-article="{{item}}">
+        <view class="card-a-img">
+          <view class="card-a-tag">{{item.tagName}}</view>
+          <view class="card-a-overlay">
+            <view class="card-a-title">{{item.title_cn}}</view>
+            <view class="card-a-sub">{{item.title_en}}</view>
+            <view class="card-a-meta">{{item.read_time}} MIN READ</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- Card B: text + image -->
+      <view wx:else class="card-b" bindtap="openArticle" data-article="{{item}}">
+        <view class="card-b-text">
+          <view class="card-b-tag">{{item.tagName}}</view>
+          <view class="card-b-title">{{item.title_cn}}</view>
+          <view class="card-b-sub">{{item.title_en}}</view>
+          <view class="card-b-excerpt">{{item.excerpt}}</view>
+          <view class="card-b-meta">{{item.read_time}} MIN READ</view>
+        </view>
+        <view class="card-b-img"></view>
+      </view>
+    </block>
+
+    <view class="load-more">
+      <text>LOAD MORE</text>
+    </view>
+  </view>
+
+  <!-- Footer -->
+  <view class="footer-zone">
+    <view class="footer-quote">了解你的水，从源头开始。</view>
+    <view class="footer-tool">
+      <text>💧 测测你今天该喝多少水</text>
+    </view>
+  </view>
+
+</view>

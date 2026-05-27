@@ -1,0 +1,70 @@
+<view class="container">
+
+  <!-- Filter bar -->
+  <view class="order-filters">
+    <view
+      wx:for="{{filters}}"
+      wx:key="key"
+      class="order-filter {{activeFilter === item.key ? 'active' : ''}}"
+      bindtap="switchFilter"
+      data-filter="{{item.key}}"
+    >{{item.label}}</view>
+  </view>
+
+  <!-- Order list -->
+  <view class="order-list">
+    <block wx:for="{{orders}}" wx:key="id">
+      <view class="order-card" bindtap="toggleDetail" data-id="{{item.id}}">
+        <!-- Header -->
+        <view class="order-header">
+          <text class="order-id">{{item.id}}</text>
+          <text class="order-status tag {{item.statusClass}}">{{item.statusLabel}}</text>
+        </view>
+
+        <!-- Body -->
+        <view class="order-body">
+          <view class="order-img"></view>
+          <view class="order-info">
+            <view class="order-product">{{item.user_name || '客户'}}</view>
+            <view class="order-amount">¥{{item.total_amount}}</view>
+          </view>
+          <view class="order-price">¥{{item.total_amount}}</view>
+        </view>
+
+        <!-- Progress bar -->
+        <view class="order-progress">
+          <view class="order-progress-fill {{item.progressClass}}" style="width: {{item.progress}}%"></view>
+        </view>
+
+        <!-- Driver info -->
+        <view class="order-driver" wx:if="{{item.driver_name}}">
+          {{item.driver_name}} · {{item.driver_plate}}{{item.eta ? ' · ETA ' + item.eta : ''}}
+        </view>
+
+        <!-- Reorder button -->
+        <view wx:if="{{item.status === 'done'}}" class="reorder-btn" catchtap="reorder" data-id="{{item.id}}">
+          再来一单
+        </view>
+
+        <!-- Tracking detail (expandable) -->
+        <view wx:if="{{expandedId === item.id}}" class="tracking-timeline">
+          <block wx:for="{{item.tracking}}" wx:key="id" wx:for-item="track">
+            <view class="track-step {{index === item.tracking.length - 1 ? 'current' : 'done'}}">
+              <view class="track-dot">{{index < item.tracking.length - 1 ? '✓' : ''}}</view>
+              <view class="track-body">
+                <view class="track-title">{{track.description || track.step}}</view>
+                <view class="track-time">{{track.updated_at}}</view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </block>
+
+    <view wx:if="{{orders.length === 0}}" class="empty-state">
+      <view class="empty-icon">📋</view>
+      <view class="empty-text">暂无订单</view>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,46 @@
+<view class="container">
+
+  <!-- Hero banner -->
+  <view class="shop-hero">
+    <view class="shop-hero-inner">
+      <view class="shop-hero-title">每一瓶水，都知道自己的来处</view>
+      <view class="shop-hero-desc">水源地直供 · 品质可追溯 · 水卡支付更优惠</view>
+    </view>
+  </view>
+
+  <!-- Category tabs -->
+  <scroll-view class="shop-cats" scroll-x>
+    <view
+      wx:for="{{categories}}"
+      wx:key="*this"
+      class="shop-cat {{activeCat === item ? 'active' : ''}}"
+      bindtap="switchCat"
+      data-cat="{{item}}"
+    >{{item}}</view>
+  </scroll-view>
+
+  <!-- Product grid -->
+  <view class="shop-grid">
+    <view wx:for="{{products}}" wx:key="id" class="prod-card">
+      <view class="prod-img">
+        <view class="prod-source">{{item.source}}</view>
+      </view>
+      <view class="prod-body">
+        <view class="prod-name">{{item.name}}</view>
+        <view class="prod-spec">{{item.spec}}</view>
+        <view class="prod-price">
+          <text class="price-num">¥{{item.price}}</text>
+          <text class="price-unit">/{{item.unit}}</text>
+        </view>
+      </view>
+      <view class="prod-add" bindtap="addToCart" data-product="{{item}}">+</view>
+    </view>
+  </view>
+
+  <!-- Water quality guide -->
+  <view class="guide-card">
+    <view class="guide-title">不知道选哪种水？</view>
+    <view class="guide-desc">让水质分析师帮你推荐 →</view>
+  </view>
+
+</view>

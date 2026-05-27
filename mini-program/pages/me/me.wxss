@@ -1,0 +1,82 @@
+.container { padding-bottom: 40rpx; }
+
+/* ─── Profile ─── */
+.my-header { padding: 40rpx 32rpx 32rpx; text-align: center; }
+.my-avatar {
+  width: 120rpx; height: 120rpx; border-radius: 50%;
+  background: linear-gradient(135deg, #7BC67E, #0D7377);
+  color: #fff; font-size: 56rpx; display: flex; align-items: center;
+  justify-content: center; margin: 0 auto 20rpx;
+}
+.my-name { font-size: 34rpx; font-weight: 600; margin-bottom: 4rpx; font-family: Georgia, serif; }
+.my-id { font-size: 20rpx; color: #8CA6A8; }
+
+/* ─── Balance ─── */
+.balance-card {
+  margin: 0 24rpx 36rpx; padding: 36rpx; border-radius: 28rpx;
+  background: linear-gradient(135deg, #0D7377, #0B5E61);
+  color: #fff;
+}
+.balance-label { font-size: 22rpx; opacity: .7; letter-spacing: 2rpx; margin-bottom: 8rpx; }
+.balance-amount { font-size: 72rpx; font-weight: 700; line-height: 1; font-family: Georgia, serif; }
+.balance-actions { display: flex; gap: 12rpx; margin-top: 24rpx; }
+.recharge-btn {
+  flex: 1; padding: 16rpx 0; border-radius: 36rpx; font-size: 24rpx;
+  font-weight: 600; background: rgba(255,255,255,.2); color: #fff;
+  border: 2rpx solid rgba(255,255,255,.3); text-align: center;
+}
+.recharge-btn.primary { background: #fff; color: #0B5E61; border-color: #fff; }
+
+/* ─── Menu ─── */
+.my-menu { padding: 0 24rpx; display: flex; flex-wrap: wrap; gap: 16rpx; margin-bottom: 36rpx; }
+.my-menu-item {
+  width: calc(50% - 8rpx); background: #fff; border: 2rpx solid #D8EAEC;
+  border-radius: 20rpx; padding: 28rpx; text-align: center;
+}
+.mm-icon { font-size: 44rpx; margin-bottom: 8rpx; }
+.mm-label { font-size: 24rpx; font-weight: 600; color: #1A3B3C; }
+.mm-sub { font-size: 20rpx; color: #8CA6A8; margin-top: 4rpx; }
+
+/* ─── Addresses ─── */
+.addr-section { padding: 0 24rpx 36rpx; }
+.addr-section-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20rpx;
+}
+.addr-section-title { font-size: 30rpx; font-weight: 600; font-family: Georgia, serif; }
+.addr-section-add { font-size: 22rpx; color: #14A3B8; }
+.addr-card {
+  background: #fff; border: 2rpx solid #D8EAEC; border-radius: 20rpx;
+  padding: 24rpx; margin-bottom: 16rpx;
+}
+.addr-tag {
+  display: inline-block; padding: 4rpx 16rpx; border-radius: 14rpx;
+  font-size: 18rpx; font-weight: 600; margin-bottom: 10rpx;
+}
+.addr-tag.home { background: #E4F2F3; color: #0D7377; }
+.addr-tag.office { background: #E8F5E9; color: #5B9A5F; }
+.addr-name { font-size: 26rpx; font-weight: 600; margin-bottom: 4rpx; }
+.addr-phone { font-size: 22rpx; color: #5A7A7C; }
+.addr-text { font-size: 22rpx; color: #5A7A7C; margin-top: 8rpx; line-height: 1.5; }
+
+/* ─── Recent orders ─── */
+.recent-section { padding: 0 24rpx; }
+.recent-hd {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16rpx;
+}
+.recent-title { font-size: 30rpx; font-weight: 600; font-family: Georgia, serif; }
+.recent-all { font-size: 22rpx; color: #14A3B8; }
+.recent-order {
+  display: flex; gap: 16rpx; align-items: center;
+  padding: 20rpx 0; border-bottom: 2rpx solid #E4F2F3;
+}
+.recent-order:last-child { border-bottom: none; }
+.ro-img {
+  width: 72rpx; height: 72rpx; border-radius: 14rpx; flex-shrink: 0;
+  background: linear-gradient(135deg, #0D7377, #14A3B8);
+}
+.ro-info { flex: 1; }
+.ro-name { font-size: 24rpx; font-weight: 600; }
+.ro-date { font-size: 18rpx; color: #8CA6A8; margin-top: 4rpx; }
+.ro-price { font-size: 26rpx; font-weight: 700; color: #0B5E61; font-family: Georgia, serif; }

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>水库 · C端</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Noto+Serif+SC:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ ROOT ═══════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --deep:#0B5E61;--teal:#0D7377;--aqua:#14A3B8;--spring:#7BC67E;
+  --mist:#B8DFE2;--foam:#E4F2F3;--bg:#F4F9FA;--surface:#FFFFFF;
+  --text:#1A3B3C;--text2:#5A7A7C;--text3:#8CA6A8;--border:#D8EAEC;
+  --warn:#E8734A;--warn-bg:#FDF0EB;
+  --serif:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
+  --serif-en:'Playfair Display','DM Serif Display',Georgia,serif;
+  --sans:'DM Sans',-apple-system,sans-serif;
+  --r:12px;--r-lg:18px;--t:.35s cubic-bezier(.33,1,.68,1);
+}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{
+  font-family:var(--sans);background:var(--bg);color:var(--text);
+  line-height:1.6;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 60% at 30% 10%,rgba(20,163,184,.04),transparent 60%),
+             radial-gradient(ellipse 60% 80% at 70% 90%,rgba(123,198,126,.03),transparent 50%);
+}
+
+/* ═══════════════ SHELL ═══════════════ */
+.app{position:relative;z-index:1;max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);box-shadow:0 0 60px rgba(11,94,97,.08);display:flex;flex-direction:column}
+.main-scroll{flex:1;overflow-y:auto;padding-bottom:80px;-webkit-overflow-scrolling:touch}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ═══════════════ HEADER ═══════════════ */
+.header{
+  position:sticky;top:0;z-index:100;
+  padding:12px 20px;display:flex;align-items:center;justify-content:space-between;
+  background:rgba(244,249,250,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+.header .logo{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--deep);display:flex;align-items:center;gap:7px}
+.header .logo .drop{width:10px;height:15px;background:linear-gradient(180deg,var(--aqua),var(--deep));border-radius:50% 50% 50% 50%/30% 30% 70% 70%;animation:dropPulse 3s ease-in-out infinite}
+@keyframes dropPulse{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(2px) scaleY(1.3)}}
+.header .icon-btn{width:20px;height:20px;opacity:.5;cursor:pointer;transition:var(--t)}
+.header .icon-btn:hover{opacity:1}
+
+/* ═══════════════ TAB BAR ═══════════════ */
+.tab-bar{
+  position:absolute;bottom:0;left:0;right:0;z-index:200;
+  height:64px;background:rgba(255,255,255,.9);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;padding:0 8px 12px;
+}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 12px;transition:var(--t);font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.03em}
+.tab-item.active{color:var(--deep);font-weight:600}
+.tab-item .tab-icon{font-size:20px;line-height:1;transition:var(--t)}
+.tab-item.active .tab-icon{transform:translateY(-1px)}
+
+/* ═══════════════ TAB 1: DISCOVER ═══════════════ */
+/* -- Hero -- */
+.hero-zone{padding:0 16px;margin-bottom:8px}
+.hero-slide{position:relative;width:100%;height:360px;border-radius:var(--r-lg);overflow:hidden;cursor:pointer}
+.hero-bg{width:100%;height:100%;background:linear-gradient(160deg,#0a2a2c,#0B5E61 30%,#14A3B8 60%,#7BC67E);position:relative}
+.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(10,33,35,.6))}
+.hero-bg .tex{position:absolute;inset:0;z-index:1;opacity:.05;background-image:radial-gradient(circle at 30% 45%,#fff 1px,transparent 1px),radial-gradient(circle at 70% 20%,#fff .5px,transparent .5px);background-size:60px 60px,90px 90px}
+.hero-overlay{position:absolute;bottom:0;left:0;right:0;padding:32px 24px 28px;color:#fff;z-index:2}
+.hero-tag{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.85);margin-bottom:10px}
+.hero-title{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.25;letter-spacing:.02em;margin-bottom:6px}
+.hero-sub{font-family:var(--serif-en);font-size:14px;font-style:italic;color:rgba(255,255,255,.7);margin-bottom:10px}
+.hero-meta{font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.03em}
+.hero-dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.hero-dot{width:24px;height:2px;background:var(--mist);border-radius:1px;transition:var(--t)}
+.hero-dot.active{width:36px;background:var(--deep)}
+
+/* -- Audio strip -- */
+.audio-strip{margin:0 16px 20px;padding:12px 16px;background:var(--foam);border-radius:var(--r);display:flex;align-items:center;gap:12px;cursor:pointer;transition:var(--t)}
+.audio-strip:hover{background:#d8eef0}
+.audio-play{width:40px;height:40px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(11,94,97,.08);position:relative}
+.audio-play::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--aqua);animation:audioSpin 3s linear infinite paused}
+.audio-strip:hover .audio-play::after{animation-play-state:running}
+@keyframes audioSpin{to{transform:rotate(360deg)}}
+.audio-play-icon{width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent var(--deep);margin-left:2px}
+.audio-info{flex:1;min-width:0}
+.audio-title{font-family:var(--serif);font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.audio-sub{font-size:11px;color:var(--text3)}
+.audio-dur{font-family:var(--serif-en);font-size:13px;color:var(--text3)}
+.audio-wave{display:flex;align-items:flex-end;gap:2px;height:18px;flex-shrink:0}
+.audio-wave .w{width:2px;background:var(--aqua);border-radius:1px;animation:waveAnim 1.2s ease-in-out infinite}
+.audio-wave .w:nth-child(1){height:7px;animation-delay:0s}
+.audio-wave .w:nth-child(2){height:14px;animation-delay:.15s}
+.audio-wave .w:nth-child(3){height:9px;animation-delay:.3s}
+.audio-wave .w:nth-child(4){height:16px;animation-delay:.45s}
+.audio-wave .w:nth-child(5){height:5px;animation-delay:.6s}
+@keyframes waveAnim{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
+
+/* -- Category nav -- */
+.cat-nav{margin:0 0 22px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.cat-nav::-webkit-scrollbar{display:none}
+.cat-list{display:flex;gap:0;white-space:nowrap;border-bottom:1px solid var(--border);padding-bottom:0}
+.cat-item{display:inline-flex;flex-direction:column;align-items:center;gap:6px;padding:0 16px 10px;cursor:pointer;transition:var(--t);position:relative;font-size:10px;font-weight:500;letter-spacing:.06em;color:var(--text3);text-transform:uppercase}
+.cat-item::after{content:'';position:absolute;bottom:0;left:16px;right:16px;height:2px;background:transparent;border-radius:1px;transition:var(--t)}
+.cat-item.active{color:var(--deep);font-weight:600}
+.cat-item.active::after{background:var(--deep)}
+.cat-item .cn{font-size:12px;font-weight:400;text-transform:none;letter-spacing:.02em;color:inherit;margin-top:-4px}
+
+/* -- Article cards -- */
+.dir-zone{padding:0 16px}
+.card-a{margin-bottom:38px;cursor:pointer}
+.card-a .img{width:100%;height:230px;border-radius:var(--r);overflow:hidden;position:relative;background:linear-gradient(160deg,#1a3b3c,#0B5E61 40%,#14A3B8 70%,#7BC67E)}
+.card-a .img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(10,33,35,.55))}
+.card-a .img .tex{position:absolute;inset:0;z-index:1;opacity:.06;background-image:radial-gradient(circle at 30% 45%,#fff 1px,transparent 1px);background-size:60px 60px}
+.card-a .tag{position:absolute;top:14px;left:16px;z-index:2;font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);padding:3px 10px;border-radius:20px}
+.card-a .overlay{position:absolute;bottom:0;left:0;right:0;z-index:2;padding:20px 18px}
+.card-a .title{font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.3;color:#fff;margin-bottom:4px}
+.card-a .sub{font-family:var(--serif-en);font-size:12px;font-style:italic;color:rgba(255,255,255,.7)}
+.card-a .meta{font-size:10px;color:rgba(255,255,255,.5);margin-top:6px;letter-spacing:.03em}
+
+.card-b{display:flex;gap:14px;margin-bottom:38px;cursor:pointer;align-items:center}
+.card-b .text{flex:1;min-width:0}
+.card-b .tag{font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--deep);margin-bottom:8px}
+.card-b .title{font-family:var(--serif);font-size:16px;font-weight:600;line-height:1.35;color:var(--text);margin-bottom:4px}
+.card-b .sub{font-family:var(--serif-en);font-size:11px;font-style:italic;color:var(--text3);margin-bottom:6px}
+.card-b .excerpt{font-size:12px;color:var(--text2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px}
+.card-b .meta{font-size:10px;color:var(--text3);letter-spacing:.04em}
+.card-b .img{width:120px;height:120px;border-radius:var(--r);overflow:hidden;flex-shrink:0;background:linear-gradient(160deg,#0B5E61,#14A3B8 50%,#7BC67E);position:relative}
+.card-b .img .tex{position:absolute;inset:0;opacity:.06;background-image:radial-gradient(circle at 30% 45%,#fff 1px,transparent 1px);background-size:60px 60px}
+
+.featured{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--warn);margin-bottom:8px}
+.featured::before{content:'';width:4px;height:4px;background:var(--warn);border-radius:50%}
+
+.dir-sep{margin:0 0 34px;border:none;border-top:1px solid var(--border);opacity:.5}
+.dir-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.dir-hd span{font-family:var(--serif-en);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text3)}
+
+/* Footer */
+.ft-zone{margin:0 16px;padding:24px 0 8px;text-align:center}
+.ft-quote{font-family:var(--serif);font-size:14px;color:var(--text2);margin-bottom:14px}
+.ft-tool{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);cursor:pointer;transition:var(--t);font-family:var(--serif);font-size:14px;color:var(--deep)}
+.ft-tool:hover{background:var(--foam);border-color:var(--mist);transform:translateY(-1px);box-shadow:0 4px 16px rgba(11,94,97,.08)}
+
+/* ═══════════════ TAB 2: 订水 ═══════════════ */
+.accent-aqua{--tab-accent:var(--aqua);--tab-accent-light:rgba(20,163,184,.08)}
+
+.shop-hero{padding:16px;margin-bottom:4px}
+.shop-hero-inner{padding:24px 20px;background:linear-gradient(135deg,var(--aqua),var(--teal));border-radius:var(--r-lg);color:#fff;position:relative;overflow:hidden}
+.shop-hero-inner::after{content:'';position:absolute;inset:0;opacity:.06;background:radial-gradient(circle at 70% 30%,#fff 2px,transparent 2px);background-size:40px 40px}
+.shop-hero-inner h2{font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:4px;position:relative;z-index:1}
+.shop-hero-inner p{font-size:12px;opacity:.8;position:relative;z-index:1}
+
+.shop-cats{padding:0 16px;margin-bottom:16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.shop-cats::-webkit-scrollbar{display:none}
+.shop-cat{padding:8px 16px;border-radius:20px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;transition:var(--t);border:1px solid var(--border);background:var(--surface);color:var(--text2)}
+.shop-cat.active{background:var(--aqua);color:#fff;border-color:var(--aqua)}
+
+.shop-grid{padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prod-card{background:var(--surface);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:var(--t);border:1px solid var(--border)}
+.prod-card:hover{box-shadow:0 4px 16px rgba(11,94,97,.1);transform:translateY(-2px)}
+.prod-card .p-img{height:140px;background:linear-gradient(160deg,var(--teal),var(--aqua) 60%,var(--spring));position:relative}
+.prod-card .p-img .tex{position:absolute;inset:0;opacity:.06;background-image:radial-gradient(circle at 50% 40%,#fff 1.5px,transparent 1.5px);background-size:50px 50px}
+.prod-card .p-source{position:absolute;bottom:8px;left:8px;font-size:9px;color:#fff;background:rgba(0,0,0,.3);backdrop-filter:blur(6px);padding:2px 8px;border-radius:10px;letter-spacing:.04em}
+.prod-card .p-body{padding:12px}
+.prod-card .p-name{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px}
+.prod-card .p-spec{font-size:11px;color:var(--text3);margin-bottom:8px}
+.prod-card .p-price{font-family:var(--serif-en);font-size:18px;color:var(--deep);font-weight:600}
+.prod-card .p-price span{font-size:12px;font-weight:400;color:var(--text3)}
+.prod-card .p-add{position:absolute;bottom:12px;right:12px;width:32px;height:32px;border-radius:50%;background:var(--aqua);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:var(--t);box-shadow:0 2px 8px rgba(20,163,184,.3)}
+.prod-card .p-add:hover{transform:scale(1.1)}
+.prod-card .p-body{position:relative}
+
+.water-source-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--aqua);margin-bottom:4px;font-weight:500}
+.water-source-tag::before{content:'●';font-size:6px;color:var(--spring)}
+
+/* ═══════════════ TAB 3: 订单 ═══════════════ */
+.order-filters{padding:0 16px;margin-bottom:16px;display:flex;gap:0;border-bottom:1px solid var(--border)}
+.order-filter{padding:10px 16px;font-size:12px;font-weight:500;cursor:pointer;transition:var(--t);color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;background:none;border-top:none;border-left:none;border-right:none;font-family:var(--sans)}
+.order-filter.active{color:var(--deep);border-bottom-color:var(--deep);font-weight:600}
+
+.order-list{padding:0 16px}
+.order-card{background:var(--surface);border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid var(--border);transition:var(--t);cursor:pointer}
+.order-card:hover{box-shadow:0 2px 12px rgba(11,94,97,.08)}
+.order-card .o-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.order-card .o-id{font-size:11px;color:var(--text3);letter-spacing:.04em;font-weight:500}
+.order-card .o-status{padding:3px 10px;border-radius:10px;font-size:10px;font-weight:600}
+.o-status.delivering{background:var(--foam);color:var(--teal)}
+.o-status.pending{background:var(--warn-bg);color:var(--warn)}
+.o-status.done{background:#E8F5E9;color:#5B9A5F}
+.order-card .o-body{display:flex;gap:12px;align-items:center}
+.order-card .o-img{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--aqua));flex-shrink:0}
+.order-card .o-info{flex:1;min-width:0}
+.order-card .o-product{font-size:13px;font-weight:600;color:var(--text)}
+.order-card .o-qty{font-size:11px;color:var(--text2)}
+.order-card .o-price{font-family:var(--serif-en);font-size:15px;color:var(--deep);font-weight:600}
+.order-card .o-progress{height:3px;background:var(--foam);border-radius:2px;margin-top:10px;overflow:hidden}
+.order-card .o-progress-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.o-pf-done{background:var(--spring)}
+.o-pf-active{background:var(--aqua)}
+.o-pf-warn{background:var(--warn)}
+
+/* Tracking detail */
+.tracking-timeline{padding:0 16px;margin-top:8px}
+.track-step{display:flex;gap:12px;padding-bottom:20px;position:relative}
+.track-step::before{content:'';position:absolute;left:11px;top:28px;bottom:0;width:1px;background:var(--border)}
+.track-step:last-child::before{display:none}
+.track-dot{width:24px;height:24px;border-radius:50%;background:var(--surface);border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.track-step.done .track-dot{background:var(--spring);border-color:var(--spring)}
+.track-step.current .track-dot{background:var(--aqua);border-color:var(--aqua);box-shadow:0 0 0 4px rgba(20,163,184,.2)}
+.track-step .track-body{flex:1}
+.track-step .track-title{font-size:13px;font-weight:600;color:var(--text)}
+.track-step .track-time{font-size:10px;color:var(--text3);margin-top:2px}
+.track-step .track-desc{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* ═══════════════ TAB 4: 我的 ═══════════════ */
+.my-header{padding:24px 20px 20px;text-align:center}
+.my-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--spring),var(--teal));margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff}
+.my-name{font-family:var(--serif);font-size:18px;font-weight:600;margin-bottom:2px}
+.my-id{font-size:11px;color:var(--text3)}
+
+.balance-card{margin:0 16px 20px;padding:20px;background:linear-gradient(135deg,var(--teal),var(--deep));border-radius:var(--r-lg);color:#fff;position:relative;overflow:hidden}
+.balance-card::after{content:'';position:absolute;inset:0;opacity:.06;background:radial-gradient(circle at 80% 30%,#fff 2px,transparent 2px);background-size:50px 50px}
+.balance-label{font-size:11px;opacity:.7;letter-spacing:.06em;margin-bottom:4px;position:relative;z-index:1}
+.balance-amount{font-family:var(--serif-en);font-size:40px;font-weight:600;position:relative;z-index:1;line-height:1}
+.balance-amount span{font-size:18px;margin-right:2px}
+.balance-actions{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1}
+.balance-btn{padding:8px 20px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:var(--t);background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);font-family:var(--sans)}
+.balance-btn.primary{background:#fff;color:var(--deep);border-color:#fff}
+.balance-btn:hover{transform:translateY(-1px)}
+
+.my-menu{padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.my-menu-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:var(--t);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.my-menu-item:hover{box-shadow:0 2px 12px rgba(11,94,97,.08);transform:translateY(-1px)}
+.my-menu-item .mm-icon{font-size:22px}
+.my-menu-item .mm-label{font-size:12px;font-weight:500;color:var(--text)}
+.my-menu-item .mm-sub{font-size:10px;color:var(--text3)}
+
+.recent-section{padding:0 16px;margin-bottom:20px}
+.recent-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.recent-hd h3{font-family:var(--serif);font-size:16px;font-weight:500}
+.recent-hd a{font-size:12px;color:var(--aqua);text-decoration:none;font-weight:500}
+.recent-order{padding:12px 0;border-bottom:1px solid var(--foam);display:flex;gap:12px;align-items:center;cursor:pointer}
+.recent-order:last-child{border-bottom:none}
+.recent-order .ro-img{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--aqua));flex-shrink:0}
+.recent-order .ro-info{flex:1}
+.recent-order .ro-name{font-size:13px;font-weight:600}
+.recent-order .ro-date{font-size:10px;color:var(--text3)}
+.recent-order .ro-price{font-family:var(--serif-en);font-size:14px;color:var(--deep);font-weight:600}
+
+/* ═══════════════ ADDRESS LIST ═══════════════ */
+.addr-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;position:relative}
+.addr-card .addr-tag{display:inline-block;padding:1px 8px;border-radius:8px;font-size:9px;font-weight:600;margin-bottom:6px}
+.addr-tag.home{background:var(--foam);color:var(--teal)}
+.addr-tag.office{background:#E8F5E9;color:#5B9A5F}
+.addr-card .addr-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.addr-card .addr-phone{font-size:11px;color:var(--text2)}
+.addr-card .addr-text{font-size:12px;color:var(--text2);margin-top:4px;line-height:1.5}
+.addr-card .addr-edit{position:absolute;top:14px;right:14px;font-size:11px;color:var(--aqua);cursor:pointer}
+
+/* Animations */
+.card-a,.card-b{animation:fadeUp .6s ease-out both}
+.card-a:nth-child(2){animation-delay:.1s}
+.card-b:nth-child(3){animation-delay:.2s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+@media(min-width:768px){.app{border-radius:var(--r-lg);margin:24px auto}}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header class="header">
+  <div class="logo"><span class="drop"></span>水库</div>
+  <div class="icon-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+  </div>
+</header>
+
+<main class="main-scroll" id="mainScroll">
+
+<!-- ═══════════════════ TAB 1 · 发现 ═══════════════════ -->
+<div class="tab-content active" id="tab-discover">
+
+<section class="hero-zone">
+  <div class="hero-slide">
+    <div class="hero-bg"><div class="tex"></div></div>
+    <div class="hero-overlay">
+      <div class="hero-tag">SOURCE</div>
+      <div class="hero-title">每一滴水，都曾翻越群山</div>
+      <div class="hero-sub">The journey of a single drop from cloud to glass</div>
+      <div class="hero-meta">EDITOR'S PICK &middot; 6 MIN READ</div>
+    </div>
+  </div>
+  <div class="hero-dots"><span class="hero-dot active"></span><span class="hero-dot"></span><span class="hero-dot"></span></div>
+</section>
+
+<section class="audio-strip">
+  <div class="audio-play"><div class="audio-play-icon"></div></div>
+  <div class="audio-info">
+    <div class="audio-title">为什么高山泉水更甜</div>
+    <div class="audio-sub">DAILY WATER &middot; 每日水知识</div>
+  </div>
+  <div class="audio-dur">60"</div>
+  <div class="audio-wave"><div class="w"></div><div class="w"></div><div class="w"></div><div class="w"></div><div class="w"></div></div>
+</section>
+
+<nav class="cat-nav"><div class="cat-list">
+  <span class="cat-item active">EDITOR'S PICK<span class="cn">推荐</span></span>
+  <span class="cat-item">SOURCE<span class="cn">水源</span></span>
+  <span class="cat-item">QUALITY<span class="cn">水质</span></span>
+  <span class="cat-item">HEALTH<span class="cn">健康</span></span>
+  <span class="cat-item">CULTURE<span class="cn">文化</span></span>
+  <span class="cat-item">BODY<span class="cn">身体</span></span>
+  <span class="cat-item">SEASON<span class="cn">季节</span></span>
+</div></nav>
+
+<section class="dir-zone">
+
+<article class="card-a">
+  <div class="img"><div class="tex"></div><span class="tag">SOURCE</span>
+    <div class="overlay">
+      <div class="featured">FEATURED</div>
+      <div class="title">长白山：一座火山如何成为亚洲水塔</div>
+      <div class="sub">The volcano that became Asia's water tower</div>
+      <div class="meta">OCT 29 &middot; 8 MIN READ</div>
+    </div>
+  </div>
+</article>
+
+<article class="card-b">
+  <div class="text">
+    <span class="tag">QUALITY</span>
+    <div class="title">TDS 值越低越好吗？</div>
+    <div class="sub">Debunking the purity myth</div>
+    <div class="excerpt">矿物质含量与水的口感、营养价值之间的关系，远比你想象的复杂。</div>
+    <div class="meta">6 MIN READ</div>
+  </div>
+  <div class="img"><div class="tex"></div></div>
+</article>
+
+<article class="card-b">
+  <div class="text">
+    <span class="tag">CULTURE</span>
+    <div class="title">京都的水，东京的茶</div>
+    <div class="sub">How water shapes the taste of a city</div>
+    <div class="excerpt">日本茶道中"一水二炭三茶器"，把水排在第一位。</div>
+    <div class="meta">7 MIN READ</div>
+  </div>
+  <div class="img"><div class="tex"></div></div>
+</article>
+
+<article class="card-a">
+  <div class="img"><div class="tex"></div><span class="tag">HEALTH</span>
+    <div class="overlay">
+      <div class="title">身体缺水时，大脑最先知道</div>
+      <div class="sub">The brain's quiet alarm before thirst sets in</div>
+      <div class="meta">5 MIN READ</div>
+    </div>
+  </div>
+</article>
+
+<article class="card-b">
+  <div class="text">
+    <span class="tag">BODY</span>
+    <div class="title">喝水的黄金时间表</div>
+    <div class="sub">A circadian rhythm for hydration</div>
+    <div class="excerpt">早起第一杯、餐前半小时、睡前两小时——不是玄学，是生理学。</div>
+    <div class="meta">4 MIN READ</div>
+  </div>
+  <div class="img"><div class="tex"></div></div>
+</article>
+
+<article class="card-a">
+  <div class="img"><div class="tex"></div><span class="tag">SOURCE</span>
+    <div class="overlay">
+      <div class="title">冰川融水：地球上最古老的水</div>
+      <div class="sub">Water older than human civilization</div>
+      <div class="meta">9 MIN READ</div>
+    </div>
+  </div>
+</article>
+
+<hr class="dir-sep">
+<div class="dir-hd"><span>Latest</span></div>
+
+<article class="card-b">
+  <div class="text">
+    <span class="tag">QUALITY</span>
+    <div class="title">矿泉水、纯净水、白开水：到底喝哪个？</div>
+    <div class="sub">A definitive guide to drinking water types</div>
+    <div class="excerpt">三种水的本质区别不在于价格，而在于它们在你体内的旅程。</div>
+    <div class="meta">6 MIN READ</div>
+  </div>
+  <div class="img"><div class="tex"></div></div>
+</article>
+
+<article class="card-b">
+  <div class="text">
+    <span class="tag">CULTURE</span>
+    <div class="title">中国五大名泉，你去过几个？</div>
+    <div class="sub">China's five legendary springs</div>
+    <div class="excerpt">从济南趵突泉到杭州虎跑泉，千年来的饮水朝圣之地。</div>
+    <div class="meta">7 MIN READ</div>
+  </div>
+  <div class="img"><div class="tex"></div></div>
+</article>
+
+<div style="text-align:center;padding:12px 0 30px">
+  <span style="font-size:10px;color:var(--text3);letter-spacing:.1em;cursor:pointer;border-bottom:1px solid var(--border);padding-bottom:4px">LOAD MORE</span>
+</div>
+</section>
+
+<section class="ft-zone">
+  <p class="ft-quote">了解你的水，从源头开始。</p>
+  <div class="ft-tool"><span>💧</span>测测你今天该喝多少水</div>
+</section>
+
+</div><!-- /tab-discover -->
+
+<!-- ═══════════════════ TAB 2 · 订水 ═══════════════════ -->
+<div class="tab-content" id="tab-shop">
+
+<section class="shop-hero">
+  <div class="shop-hero-inner">
+    <h2>每一瓶水，都知道自己的来处</h2>
+    <p>水源地直供 · 品质可追溯 · 水卡支付更优惠</p>
+  </div>
+</section>
+
+<div class="shop-cats">
+  <span class="shop-cat active">全部</span>
+  <span class="shop-cat">桶装水</span>
+  <span class="shop-cat">瓶装水</span>
+  <span class="shop-cat">箱装水</span>
+  <span class="shop-cat">饮水设备</span>
+</div>
+
+<div class="shop-grid">
+  <div class="prod-card">
+    <div class="p-img"><div class="tex"></div><span class="p-source">长白山 · 莫涯泉</span></div>
+    <div class="p-body">
+      <div class="p-name">农夫山泉天然水</div>
+      <div class="p-spec">5L / 桶</div>
+      <div class="p-price">&yen;18<span>/桶</span></div>
+      <div class="p-add">+</div>
+    </div>
+  </div>
+  <div class="prod-card">
+    <div class="p-img"><div class="tex"></div><span class="p-source">广东万绿湖</span></div>
+    <div class="p-body">
+      <div class="p-name">怡宝纯净水</div>
+      <div class="p-spec">4.5L x 4瓶 / 箱</div>
+      <div class="p-price">&yen;28<span>/箱</span></div>
+      <div class="p-add">+</div>
+    </div>
+  </div>
+  <div class="prod-card">
+    <div class="p-img"><div class="tex"></div><span class="p-source">青岛崂山 · 深层花岗岩裂隙水</span></div>
+    <div class="p-body">
+      <div class="p-name">崂山矿泉水</div>
+      <div class="p-spec">18.9L / 桶</div>
+      <div class="p-price">&yen;25<span>/桶</span></div>
+      <div class="p-add">+</div>
+    </div>
+  </div>
+  <div class="prod-card">
+    <div class="p-img"><div class="tex"></div><span class="p-source">长白山 · 银龙泉</span></div>
+    <div class="p-body">
+      <div class="p-name">恒大冰泉低钠水</div>
+      <div class="p-spec">5L / 桶</div>
+      <div class="p-price">&yen;18<span>/桶</span></div>
+      <div class="p-add">+</div>
+    </div>
+  </div>
+  <div class="prod-card">
+    <div class="p-img"><div class="tex"></div><span class="p-source">惠州罗浮山</span></div>
+    <div class="p-body">
+      <div class="p-name">景田百岁山</div>
+      <div class="p-spec">15L / 桶</div>
+      <div class="p-price">&yen;22<span>/桶</span></div>
+      <div class="p-add">+</div>
+    </div>
+  </div>
+  <div class="prod-card">
+    <div class="p-img"><div class="tex"></div><span class="p-source">长白山 · 莫涯泉</span></div>
+    <div class="p-body">
+      <div class="p-name">农夫山泉天然水</div>
+      <div class="p-spec">550ml x 24瓶 / 箱</div>
+      <div class="p-price">&yen;36<span>/箱</span></div>
+      <div class="p-add">+</div>
+    </div>
+  </div>
+</div>
+
+<div style="margin:24px 16px;padding:16px;background:var(--foam);border-radius:var(--r);text-align:center;cursor:pointer;transition:var(--t)">
+  <div style="font-family:var(--serif);font-size:15px;font-weight:500;color:var(--deep);margin-bottom:4px">不知道选哪种水？</div>
+  <div style="font-size:12px;color:var(--text2)">让水质分析师帮你推荐 &rarr;</div>
+</div>
+
+</div><!-- /tab-shop -->
+
+<!-- ═══════════════════ TAB 3 · 订单 ═══════════════════ -->
+<div class="tab-content" id="tab-orders">
+
+<div class="order-filters">
+  <button class="order-filter active">全部</button>
+  <button class="order-filter">待配送</button>
+  <button class="order-filter">配送中</button>
+  <button class="order-filter">已完成</button>
+</div>
+
+<div class="order-list">
+
+<div class="order-card" onclick="this.querySelector('.track-detail').style.display=this.querySelector('.track-detail').style.display==='block'?'none':'block'">
+  <div class="o-header">
+    <span class="o-id">#SK20260527042</span>
+    <span class="o-status delivering">配送中</span>
+  </div>
+  <div class="o-body">
+    <div class="o-img"></div>
+    <div class="o-info">
+      <div class="o-product">农夫山泉天然水 5L</div>
+      <div class="o-qty">x 20 桶</div>
+    </div>
+    <div class="o-price">&yen;360</div>
+  </div>
+  <div class="o-progress"><div class="o-progress-fill o-pf-active" style="width:65%"></div></div>
+  <div style="font-size:10px;color:var(--text3);margin-top:6px">预计 15:30 送达 · 张师傅 · 鲁A·DK3829</div>
+  <div class="track-detail" style="display:none">
+    <div class="tracking-timeline" style="margin-top:14px">
+      <div class="track-step done"><div class="track-dot">✓</div><div class="track-body"><div class="track-title">订单已确认</div><div class="track-time">09:15</div></div></div>
+      <div class="track-step done"><div class="track-dot">✓</div><div class="track-body"><div class="track-title">配送员已取货</div><div class="track-time">09:45</div></div></div>
+      <div class="track-step current"><div class="track-dot"></div><div class="track-body"><div class="track-title">配送中</div><div class="track-time">10:20</div><div class="track-desc">距离您还有 2.3km · 预计 15:30 到达</div></div></div>
+      <div class="track-step"><div class="track-dot"></div><div class="track-body"><div class="track-title">即将送达</div><div class="track-time">—</div></div></div>
+      <div class="track-step"><div class="track-dot"></div><div class="track-body"><div class="track-title">已签收</div><div class="track-time">—</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="order-card">
+  <div class="o-header">
+    <span class="o-id">#SK20260527043</span>
+    <span class="o-status pending">待发货</span>
+  </div>
+  <div class="o-body">
+    <div class="o-img"></div>
+    <div class="o-info">
+      <div class="o-product">怡宝纯净水 4.5L x 4</div>
+      <div class="o-qty">x 15 箱</div>
+    </div>
+    <div class="o-price">&yen;420</div>
+  </div>
+  <div class="o-progress"><div class="o-progress-fill o-pf-warn" style="width:15%"></div></div>
+  <div style="font-size:10px;color:var(--warn);margin-top:6px">预计 14:00-16:00 送达 · 待分配司机</div>
+</div>
+
+<div class="order-card">
+  <div class="o-header">
+    <span class="o-id">#SK20260526018</span>
+    <span class="o-status done">已完成</span>
+  </div>
+  <div class="o-body">
+    <div class="o-img"></div>
+    <div class="o-info">
+      <div class="o-product">崂山矿泉水 18.9L</div>
+      <div class="o-qty">x 50 桶</div>
+    </div>
+    <div class="o-price">&yen;1,250</div>
+  </div>
+  <div class="o-progress"><div class="o-progress-fill o-pf-done" style="width:100%"></div></div>
+  <div style="font-size:10px;color:var(--text3);margin-top:6px">5月26日 16:20 已签收</div>
+  <div style="margin-top:8px"><button style="padding:6px 16px;border-radius:16px;border:1px solid var(--border);background:var(--surface);font-size:11px;color:var(--deep);cursor:pointer;font-weight:500;font-family:var(--sans)">再来一单</button></div>
+</div>
+
+<div class="order-card">
+  <div class="o-header">
+    <span class="o-id">#SK20260525007</span>
+    <span class="o-status done">已完成</span>
+  </div>
+  <div class="o-body">
+    <div class="o-img"></div>
+    <div class="o-info">
+      <div class="o-product">恒大冰泉低钠水 5L</div>
+      <div class="o-qty">x 30 桶</div>
+    </div>
+    <div class="o-price">&yen;540</div>
+  </div>
+  <div class="o-progress"><div class="o-progress-fill o-pf-done" style="width:100%"></div></div>
+  <div style="font-size:10px;color:var(--text3);margin-top:6px">5月25日 11:45 已签收</div>
+  <div style="margin-top:8px"><button style="padding:6px 16px;border-radius:16px;border:1px solid var(--border);background:var(--surface);font-size:11px;color:var(--deep);cursor:pointer;font-weight:500;font-family:var(--sans)">再来一单</button></div>
+</div>
+
+</div>
+
+</div><!-- /tab-orders -->
+
+<!-- ═══════════════════ TAB 4 · 我的 ═══════════════════ -->
+<div class="tab-content" id="tab-me">
+
+<div class="my-header">
+  <div class="my-avatar">陈</div>
+  <div class="my-name">陈先生</div>
+  <div class="my-id">ID: SK2024003872</div>
+</div>
+
+<div class="balance-card">
+  <div class="balance-label">水卡余额</div>
+  <div class="balance-amount"><span>&yen;</span>1,280</div>
+  <div class="balance-actions">
+    <button class="balance-btn primary">充值</button>
+    <button class="balance-btn">消费记录</button>
+  </div>
+</div>
+
+<div class="my-menu">
+  <div class="my-menu-item" onclick="switchTab('me');showAddresses()">
+    <span class="mm-icon">📍</span>
+    <span class="mm-label">地址管理</span>
+    <span class="mm-sub">3 个地址</span>
+  </div>
+  <div class="my-menu-item">
+    <span class="mm-icon">❤️</span>
+    <span class="mm-label">我的收藏</span>
+    <span class="mm-sub">12 篇文章</span>
+  </div>
+  <div class="my-menu-item">
+    <span class="mm-icon">🔔</span>
+    <span class="mm-label">消息通知</span>
+    <span class="mm-sub">3 条未读</span>
+  </div>
+  <div class="my-menu-item">
+    <span class="mm-icon">💬</span>
+    <span class="mm-label">联系客服</span>
+    <span class="mm-sub">在线客服</span>
+  </div>
+</div>
+
+<div class="recent-section">
+  <div class="recent-hd">
+    <h3>最近订单</h3>
+    <a href="#" onclick="switchTab('orders');return false">查看全部 &rarr;</a>
+  </div>
+  <div class="recent-order">
+    <div class="ro-img"></div>
+    <div class="ro-info">
+      <div class="ro-name">农夫山泉天然水 5L x 20桶</div>
+      <div class="ro-date">5月27日 · 配送中</div>
+    </div>
+    <div class="ro-price">&yen;360</div>
+  </div>
+  <div class="recent-order">
+    <div class="ro-img"></div>
+    <div class="ro-info">
+      <div class="ro-name">崂山矿泉水 18.9L x 50桶</div>
+      <div class="ro-date">5月26日 · 已完成</div>
+    </div>
+    <div class="ro-price">&yen;1,250</div>
+  </div>
+  <div class="recent-order">
+    <div class="ro-img"></div>
+    <div class="ro-info">
+      <div class="ro-name">恒大冰泉低钠水 5L x 30桶</div>
+      <div class="ro-date">5月25日 · 已完成</div>
+    </div>
+    <div class="ro-price">&yen;540</div>
+  </div>
+</div>
+
+<!-- Address list (hidden by default, toggled by menu) -->
+<div id="addressList" style="display:none;padding:0 16px 20px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <h3 style="font-family:var(--serif);font-size:16px;font-weight:500">地址管理</h3>
+    <button style="padding:6px 14px;border-radius:16px;border:1px solid var(--aqua);background:var(--surface);color:var(--aqua);font-size:11px;cursor:pointer;font-weight:500;font-family:var(--sans)">+ 新增地址</button>
+  </div>
+  <div class="addr-card">
+    <span class="addr-tag home">家</span>
+    <span class="addr-edit">编辑</span>
+    <div class="addr-name">陈先生</div>
+    <div class="addr-phone">138****6789</div>
+    <div class="addr-text">山东省济南市历下区工业南路68号华润置地广场A座 1203室</div>
+  </div>
+  <div class="addr-card">
+    <span class="addr-tag office">公司</span>
+    <span class="addr-edit">编辑</span>
+    <div class="addr-name">陈总</div>
+    <div class="addr-phone">0531-****-****</div>
+    <div class="addr-text">山东省济南市高新区浪潮路1036号浪潮科技园 S01楼</div>
+  </div>
+  <div class="addr-card">
+    <span class="addr-tag home">父母家</span>
+    <span class="addr-edit">编辑</span>
+    <div class="addr-name">陈爸爸</div>
+    <div class="addr-phone">139****4521</div>
+    <div class="addr-text">山东省济南市槐荫区经五路324号省立医院家属院 5号楼2单元</div>
+  </div>
+</div>
+
+<div style="text-align:center;padding:20px 0 30px">
+  <span style="font-size:11px;color:var(--text3);cursor:pointer">设置 · 关于水库 · 退出</span>
+</div>
+
+</div><!-- /tab-me -->
+
+</main>
+
+<!-- ═══════════════ TAB BAR ═══════════════ -->
+<nav class="tab-bar">
+  <div class="tab-item active" onclick="switchTab('discover')">
+    <span class="tab-icon">◈</span>发现
+  </div>
+  <div class="tab-item" onclick="switchTab('shop')">
+    <span class="tab-icon">+</span>订水
+  </div>
+  <div class="tab-item" onclick="switchTab('orders')">
+    <span class="tab-icon">☰</span>订单
+  </div>
+  <div class="tab-item" onclick="switchTab('me')">
+    <span class="tab-icon">○</span>我的
+  </div>
+</nav>
+
+</div><!-- .app -->
+
+<script>
+function switchTab(name){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(el=>el.classList.remove('active'));
+  const tc=document.getElementById('tab-'+name);
+  if(tc)tc.classList.add('active');
+  document.querySelectorAll('.tab-item').forEach((el,i)=>{
+    const map={discover:0,shop:1,orders:2,me:3};
+    if(map[name]===i)el.classList.add('active');
+  });
+  document.getElementById('mainScroll').scrollTop=0;
+  // Hide address list when switching away from me
+  if(name!=='me'){const al=document.getElementById('addressList');if(al)al.style.display='none';}
+}
+
+function showAddresses(){
+  const al=document.getElementById('addressList');
+  if(al)al.style.display=al.style.display==='none'?'block':'none';
+}
+
+// Category nav
+document.querySelectorAll('.cat-item').forEach(item=>{
+  item.addEventListener('click',function(){
+    document.querySelectorAll('.cat-item').forEach(i=>i.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Shop category
+document.querySelectorAll('.shop-cat').forEach(cat=>{
+  cat.addEventListener('click',function(){
+    document.querySelectorAll('.shop-cat').forEach(c=>c.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Order filters
+document.querySelectorAll('.order-filter').forEach(f=>{
+  f.addEventListener('click',function(){
+    document.querySelectorAll('.order-filter').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Hero dots
+document.querySelectorAll('.hero-dot').forEach((dot,i)=>{
+  dot.addEventListener('click',function(){
+    document.querySelectorAll('.hero-dot').forEach(d=>d.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>

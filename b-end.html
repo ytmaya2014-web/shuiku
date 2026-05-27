@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水库 · B端管理后台</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Noto+Serif+SC:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ ROOT ═══════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --deep:#0B5E61;--teal:#0D7377;--aqua:#14A3B8;--spring:#7BC67E;
+  --mist:#B8DFE2;--foam:#E4F2F3;--bg:#F4F9FA;--surface:#FFFFFF;
+  --text:#1A3B3C;--text2:#5A7A7C;--text3:#8CA6A8;--border:#D8EAEC;
+  --warn:#E8734A;--warn-bg:#FDF0EB;--warn-border:#f5d5c5;
+  --serif:'Noto Serif SC','Songti SC',serif;
+  --serif-en:'Playfair Display','DM Serif Display',Georgia,serif;
+  --sans:'DM Sans',-apple-system,sans-serif;
+  --mono:'JetBrains Mono','SF Mono','Fira Code',monospace;
+  --r:10px;--r-lg:14px;--r-xl:20px;
+  --shadow-sm:0 1px 2px rgba(11,94,97,.04);
+  --shadow:0 2px 8px rgba(11,94,97,.06);
+  --shadow-lg:0 4px 20px rgba(11,94,97,.1);
+  --t:.25s cubic-bezier(.4,0,.2,1);
+}
+html{font-size:15px;-webkit-font-smoothing:antialiased}
+body{
+  font-family:var(--sans);background:var(--bg);color:var(--text);
+  line-height:1.5;height:100vh;overflow:hidden;
+}
+
+/* ═══════════════ LAYOUT ═══════════════ */
+.layout{display:flex;height:100vh}
+
+/* ═══════════════ SIDEBAR ═══════════════ */
+.sidebar{
+  width:220px;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;
+}
+.side-logo{padding:18px 18px 14px;border-bottom:1px solid var(--border)}
+.side-logo .logo-text{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--deep);display:flex;align-items:center;gap:7px}
+.side-logo .logo-dot{width:8px;height:13px;background:linear-gradient(180deg,var(--aqua),var(--deep));border-radius:50% 50% 50% 50%/30% 30% 70% 70%}
+.side-logo .logo-sub{font-size:9px;color:var(--text3);margin-top:2px;letter-spacing:.03em}
+
+.side-nav{flex:1;overflow-y:auto;padding:8px}
+.nav-section{margin-bottom:4px}
+.nav-section-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);padding:8px 10px 6px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);cursor:pointer;transition:var(--t);font-size:13px;color:var(--text2);font-weight:500}
+.nav-item:hover{background:var(--foam);color:var(--text)}
+.nav-item.active{background:var(--foam);color:var(--deep);font-weight:600}
+.nav-item .ni-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav-item .badge{margin-left:auto;background:var(--deep);color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;font-weight:600;min-width:18px;text-align:center}
+.nav-item .badge.warn{background:var(--warn)}
+
+.side-footer{padding:12px 16px;border-top:1px solid var(--border);font-size:10px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.side-footer .dot{width:6px;height:6px;border-radius:50%;background:var(--spring);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ═══════════════ MAIN ═══════════════ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* -- Header -- */
+.main-header{padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.main-header h2{font-family:var(--serif-en);font-size:18px;color:var(--text);font-weight:500}
+.main-header .h-actions{display:flex;gap:8px;align-items:center}
+
+/* -- Body -- */
+.main-body{flex:1;overflow-y:auto;padding:20px 24px}
+.module-view{display:none}
+.module-view.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════ COMPONENTS ═══════════════ */
+
+/* Buttons */
+.btn{padding:7px 16px;border-radius:var(--r);font-size:12px;font-family:var(--sans);font-weight:500;cursor:pointer;transition:var(--t);border:none;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:linear-gradient(135deg,var(--aqua),var(--teal));color:#fff}
+.btn-primary:hover{box-shadow:0 4px 12px rgba(13,115,119,.25);transform:translateY(-1px)}
+.btn-outline{background:var(--surface);border:1px solid var(--border);color:var(--text2)}
+.btn-outline:hover{background:var(--foam);border-color:var(--mist)}
+.btn-warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border)}
+.btn-warn:hover{background:#fce8dd}
+.btn-sm{padding:4px 10px;font-size:11px;border-radius:6px}
+
+/* KPI Cards */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi-card{background:var(--surface);border-radius:var(--r-lg);padding:18px 20px;border:1px solid var(--border);display:flex;align-items:center;gap:14px;transition:var(--t)}
+.kpi-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.kpi-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.kpi-icon.teal{background:var(--foam);color:var(--teal)}
+.kpi-icon.green{background:#E8F5E9;color:var(--spring)}
+.kpi-icon.orange{background:var(--warn-bg);color:var(--warn)}
+.kpi-icon.blue{background:#E3F2FD;color:#1976D2}
+.kpi-value{font-family:var(--serif-en);font-size:26px;color:var(--text);line-height:1.1}
+.kpi-label{font-size:10px;color:var(--text3);margin-top:2px}
+.kpi-change{font-size:10px;font-weight:600;margin-top:1px}
+.kpi-change.up{color:var(--spring)}
+.kpi-change.down{color:var(--warn)}
+
+/* Data Table */
+.data-table{width:100%;border-collapse:collapse;font-size:12px;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--border)}
+.data-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);font-weight:600;padding:11px 14px;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--foam);color:var(--text)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--bg)}
+.data-table .mono{font-family:var(--mono);font-size:10px;color:var(--text2)}
+.data-table a{color:var(--teal);text-decoration:none;cursor:pointer;font-weight:500}
+.data-table a:hover{text-decoration:underline}
+
+/* Tags */
+.tag{display:inline-block;padding:2px 10px;border-radius:10px;font-size:10px;font-weight:600;white-space:nowrap}
+.tag.teal{background:var(--foam);color:var(--teal)}
+.tag.orange{background:var(--warn-bg);color:var(--warn)}
+.tag.green{background:#E8F5E9;color:#5B9A5F}
+.tag.gray{background:#F0F0F0;color:#888}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;padding:14px 16px;background:var(--surface);border-radius:var(--r);border:1px solid var(--border)}
+.filter-bar input,.filter-bar select{padding:7px 12px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;font-family:var(--sans);color:var(--text);background:var(--bg);outline:none;transition:var(--t)}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--aqua)}
+.filter-bar input{min-width:160px}
+.filter-bar .spacer{flex:1}
+
+/* Cards */
+.cards-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px}
+.card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);padding:18px;transition:var(--t)}
+.card:hover{box-shadow:var(--shadow)}
+.card h3{font-family:var(--serif-en);font-size:15px;color:var(--text);margin-bottom:12px;font-weight:500}
+.card-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--foam);font-size:12px}
+.card-row:last-child{border-bottom:none}
+.card-row .label{color:var(--text3)}
+.card-row .value{font-weight:600}
+
+/* Toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--foam)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-label{font-size:12px;color:var(--text)}
+.toggle-label small{display:block;color:var(--text3);font-size:10px;margin-top:2px}
+.toggle{width:40px;height:22px;border-radius:11px;background:var(--border);cursor:pointer;position:relative;transition:var(--t);flex-shrink:0}
+.toggle.on{background:var(--spring)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);transition:var(--t)}
+.toggle.on::after{transform:translateX(18px)}
+
+/* Zone cards (delivery) */
+.zone-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px}
+.zone-card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);padding:16px;transition:var(--t)}
+.zone-card:hover{box-shadow:var(--shadow)}
+.zone-card h4{font-size:13px;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.zone-progress{height:5px;background:var(--foam);border-radius:3px;overflow:hidden;margin:8px 0}
+.zone-progress-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.zpf-done{background:var(--spring)}
+.zpf-active{background:var(--aqua)}
+.zpf-warn{background:var(--warn)}
+.zone-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px}
+
+/* Inventory grid */
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.inv-card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);padding:18px;text-align:center;transition:var(--t);position:relative}
+.inv-card:hover{box-shadow:var(--shadow)}
+.inv-card.critical{border-color:var(--warn-border);background:var(--warn-bg)}
+.inv-card .stock-num{font-family:var(--serif-en);font-size:36px;color:var(--text);line-height:1}
+.inv-card .stock-num.low{color:var(--warn)}
+.inv-card .stock-name{font-size:12px;color:var(--text2);margin-top:4px;font-weight:500}
+.inv-card .stock-meta{font-size:10px;color:var(--text3);margin-top:4px}
+.inv-card .stock-bar{height:4px;background:var(--foam);border-radius:2px;margin-top:8px;overflow:hidden}
+.inv-card .stock-bar-fill{height:100%;border-radius:2px}
+.sbf-safe{background:var(--spring)}
+.sbf-low{background:var(--warn)}
+.inv-card .alert-badge{position:absolute;top:10px;right:10px;background:var(--warn);color:#fff;font-size:9px;padding:2px 8px;border-radius:8px;font-weight:600}
+
+/* Bar chart */
+.bar-chart{display:flex;align-items:flex-end;gap:10px;height:140px;padding:0 4px}
+.bar-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;max-width:42px;background:linear-gradient(180deg,var(--aqua),var(--teal));border-radius:5px 5px 0 0;transition:height .5s ease;min-height:3px}
+.bar:hover{filter:brightness(1.15)}
+.bar-label{font-size:10px;color:var(--text3)}
+.bar-value{font-size:9px;color:var(--text2);font-weight:600}
+
+/* Tag select grid */
+.tag-grid{display:flex;flex-wrap:wrap;gap:8px}
+.tag-select{padding:8px 16px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;transition:var(--t);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-family:var(--sans)}
+.tag-select:hover{border-color:var(--mist);background:var(--foam)}
+.tag-select.selected{background:var(--deep);color:#fff;border-color:var(--deep)}
+
+/* Right panel */
+.panel-layout{display:grid;grid-template-columns:1fr 300px;gap:20px}
+.right-panel{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);padding:16px}
+.right-panel h3{font-family:var(--serif-en);font-size:14px;color:var(--text);margin-bottom:12px;font-weight:500}
+
+/* Form */
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:4px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;font-family:var(--sans);color:var(--text);background:var(--bg);outline:none;transition:var(--t)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--aqua)}
+.form-row{display:flex;gap:10px}
+.form-row .form-group{flex:1}
+
+/* Section title */
+.section-title{font-family:var(--serif-en);font-size:15px;color:var(--text);margin-bottom:12px;font-weight:500;margin-top:20px}
+.section-title:first-child{margin-top:0}
+
+/* Content preview */
+.content-preview{max-height:400px;overflow-y:auto;padding:12px;background:var(--bg);border-radius:var(--r);border:1px solid var(--border)}
+.preview-item{padding:10px 0;border-bottom:1px solid var(--foam);display:flex;gap:10px;align-items:center}
+.preview-item:last-child{border-bottom:none}
+.preview-item .pv-img{width:40px;height:40px;border-radius:6px;background:linear-gradient(135deg,var(--teal),var(--aqua));flex-shrink:0}
+.preview-item .pv-title{font-size:12px;font-weight:500;color:var(--text)}
+.preview-item .pv-meta{font-size:10px;color:var(--text3)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--mist);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar">
+  <div class="side-logo">
+    <div class="logo-text"><span class="logo-dot"></span>水库</div>
+    <div class="logo-sub">Water Management System</div>
+  </div>
+  <nav class="side-nav">
+    <div class="nav-section">
+      <div class="nav-section-label">核心功能</div>
+      <div class="nav-item active" data-module="dashboard" onclick="switchModule('dashboard')">
+        <span class="ni-icon">◈</span> 总览
+      </div>
+      <div class="nav-item" data-module="orders" onclick="switchModule('orders')">
+        <span class="ni-icon">📋</span> 订单管理
+        <span class="badge">47</span>
+      </div>
+      <div class="nav-item" data-module="delivery" onclick="switchModule('delivery')">
+        <span class="ni-icon">🚚</span> 配送调度
+        <span class="badge">3</span>
+      </div>
+      <div class="nav-item" data-module="inventory" onclick="switchModule('inventory')">
+        <span class="ni-icon">📦</span> 库存管理
+        <span class="badge warn">!</span>
+      </div>
+      <div class="nav-item" data-module="customers" onclick="switchModule('customers')">
+        <span class="ni-icon">👥</span> 客户管理
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">管理</div>
+      <div class="nav-item" data-module="content" onclick="switchModule('content')">
+        <span class="ni-icon">🏷️</span> 内容标签
+      </div>
+      <div class="nav-item" data-module="settlement" onclick="switchModule('settlement')">
+        <span class="ni-icon">💰</span> 结算 & 设置
+      </div>
+    </div>
+  </nav>
+  <div class="side-footer">
+    <span class="dot"></span> 系统运行中 · v2.1.0
+  </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main class="main">
+  <header class="main-header">
+    <h2 id="moduleTitle">Dashboard</h2>
+    <div class="h-actions">
+      <button class="btn btn-outline btn-sm">📥 导出报表</button>
+      <button class="btn btn-primary btn-sm">＋ 新建</button>
+    </div>
+  </header>
+  <div class="main-body" id="mainBody">
+
+<!-- ───── MODULE: 总览 ───── -->
+<div class="module-view active" id="mod-dashboard">
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-icon teal">📋</div><div><div class="kpi-value">47</div><div class="kpi-label">今日订单</div><div class="kpi-change up">↑ 8% vs 昨日</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon blue">💰</div><div><div class="kpi-value">¥5,842</div><div class="kpi-label">今日营收</div><div class="kpi-change up">↑ 12%</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon green">🚚</div><div><div class="kpi-value">32</div><div class="kpi-label">配送中</div><div class="kpi-change up">94% 准时</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon orange">⚠️</div><div><div class="kpi-value" style="color:var(--warn)">3</div><div class="kpi-label">待处理预警</div><div class="kpi-change down">需立即响应</div></div></div>
+  </div>
+
+  <div class="panel-layout">
+    <div>
+      <h3 class="section-title">近 7 天营收</h3>
+      <div class="card" style="padding:20px">
+        <div class="bar-chart">
+          <div class="bar-item"><div class="bar" style="height:95px"></div><div class="bar-value">5,842</div><div class="bar-label">一</div></div>
+          <div class="bar-item"><div class="bar" style="height:78px"></div><div class="bar-value">4,980</div><div class="bar-label">二</div></div>
+          <div class="bar-item"><div class="bar" style="height:105px"></div><div class="bar-value">6,520</div><div class="bar-label">三</div></div>
+          <div class="bar-item"><div class="bar" style="height:65px"></div><div class="bar-value">4,150</div><div class="bar-label">四</div></div>
+          <div class="bar-item"><div class="bar" style="height:115px"></div><div class="bar-value">7,560</div><div class="bar-label">五</div></div>
+          <div class="bar-item"><div class="bar" style="height:52px"></div><div class="bar-value">3,300</div><div class="bar-label">六</div></div>
+          <div class="bar-item"><div class="bar" style="height:92px"></div><div class="bar-value">5,842</div><div class="bar-label">日</div></div>
+        </div>
+      </div>
+      <h3 class="section-title">最新订单</h3>
+      <table class="data-table">
+        <thead><tr><th>订单号</th><th>客户</th><th>商品</th><th>数量</th><th>金额</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">#SK27001</td><td>华润置地</td><td>农夫山泉5L</td><td>20桶</td><td>¥360</td><td><span class="tag teal">配送中</span></td></tr>
+          <tr><td class="mono">#SK27002</td><td>复旦复华科技</td><td>怡宝4.5Lx4</td><td>15箱</td><td>¥420</td><td><span class="tag orange">待发货</span></td></tr>
+          <tr><td class="mono">#SK27003</td><td>历下区政府</td><td>恒大冰泉5L</td><td>30桶</td><td>¥540</td><td><span class="tag teal">配送中</span></td></tr>
+          <tr><td class="mono">#SK27004</td><td>山大食堂</td><td>崂山矿泉18.9L</td><td>50桶</td><td>¥1,250</td><td><span class="tag green">已完成</span></td></tr>
+          <tr><td class="mono">#SK27005</td><td>浪潮集团</td><td>农夫山泉5L</td><td>15桶</td><td>¥270</td><td><span class="tag green">已完成</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="right-panel">
+      <h3>实时预警</h3>
+      <div style="padding:10px 0;border-bottom:1px solid var(--foam);font-size:12px;line-height:1.6">
+        <span style="color:var(--warn);font-weight:600">⚠ 农夫山泉5L</span><br>库存仅剩 8 桶，低于安全线
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid var(--foam);font-size:12px;line-height:1.6">
+        <span style="color:var(--warn);font-weight:600">⚠ #SK27001</span><br>配送超时 28 分钟，客户已催促
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid var(--foam);font-size:12px;line-height:1.6">
+        <span style="color:var(--warn);font-weight:600">⚠ 质检 FT241029030</span><br>菌落总数超标 18 倍，已暂停发货
+      </div>
+      <div style="padding:10px 0;font-size:12px;line-height:1.6;color:var(--text2)">
+        <span style="color:var(--aqua);font-weight:500">ℹ 本月新增</span><br>企业客户 3 家 · 个人客户 18 人
+      </div>
+      <h3 style="margin-top:16px">热销排行</h3>
+      <div style="font-size:12px">
+        <div class="card-row"><span class="label">① 农夫山泉5L</span><span class="value">126桶</span></div>
+        <div class="card-row"><span class="label">② 崂山矿泉18.9L</span><span class="value">78桶</span></div>
+        <div class="card-row"><span class="label">③ 怡宝4.5Lx4</span><span class="value">45箱</span></div>
+        <div class="card-row"><span class="label">④ 恒大冰泉5L</span><span class="value">22桶</span></div>
+        <div class="card-row"><span class="label">⑤ 景田15L</span><span class="value">16桶</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───── MODULE: 订单管理 ───── -->
+<div class="module-view" id="mod-orders">
+  <div class="filter-bar">
+    <input type="text" placeholder="🔍 搜索订单号 / 客户...">
+    <select><option>全部状态</option><option>待处理</option><option>配送中</option><option>已完成</option></select>
+    <select><option>全部时间</option><option>今天</option><option>本周</option><option>本月</option></select>
+    <span class="spacer"></span>
+    <span style="font-size:11px;color:var(--text3)">共 287 条</span>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>订单号</th><th>客户</th><th>商品</th><th>数量</th><th>金额</th><th>时间</th><th>配送地址</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">#SK27001</td><td>华润置地</td><td>农夫山泉5L</td><td>20桶</td><td>¥360</td><td>09:15</td><td>历下区工业南路68号</td><td><span class="tag teal">配送中</span></td><td><a>详情</a> · <a>跟踪</a></td></tr>
+      <tr><td class="mono">#SK27002</td><td>复旦复华科技</td><td>怡宝4.5Lx4</td><td>15箱</td><td>¥420</td><td>09:32</td><td>杨浦区国权路525号</td><td><span class="tag orange">待发货</span></td><td><a>详情</a> · <a style="color:var(--teal)">发货</a></td></tr>
+      <tr><td class="mono">#SK27003</td><td>历下区政府</td><td>恒大冰泉5L</td><td>30桶</td><td>¥540</td><td>09:48</td><td>历下区解放东路99号</td><td><span class="tag teal">配送中</span></td><td><a>详情</a> · <a>跟踪</a></td></tr>
+      <tr><td class="mono">#SK27004</td><td>山大食堂</td><td>崂山矿泉18.9L</td><td>50桶</td><td>¥1,250</td><td>10:05</td><td>历城区山大南路27号</td><td><span class="tag green">已完成</span></td><td><a>详情</a></td></tr>
+      <tr><td class="mono">#SK27005</td><td>浪潮集团</td><td>农夫山泉5L</td><td>15桶</td><td>¥270</td><td>10:22</td><td>高新区浪潮路</td><td><span class="tag green">已完成</span></td><td><a>详情</a></td></tr>
+      <tr><td class="mono">#SK27006</td><td>齐鲁软件园</td><td>怡宝4.5Lx4</td><td>40箱</td><td>¥1,120</td><td>10:45</td><td>高新区新泺大街</td><td><span class="tag teal">配送中</span></td><td><a>详情</a> · <a>跟踪</a></td></tr>
+      <tr><td class="mono">#SK27007</td><td>济南CBD万达</td><td>恒大冰泉5L</td><td>25桶</td><td>¥450</td><td>11:08</td><td>历下区经四路</td><td><span class="tag orange">待发货</span></td><td><a>详情</a> · <a style="color:var(--teal)">发货</a></td></tr>
+      <tr><td class="mono">#SK27008</td><td>省立医院</td><td>崂山矿泉18.9L</td><td>60桶</td><td>¥1,500</td><td>11:30</td><td>槐荫区经五路324号</td><td><span class="tag orange">待发货</span></td><td><a>详情</a> · <a style="color:var(--teal)">发货</a></td></tr>
+      <tr><td class="mono">#SK27009</td><td>与君创业</td><td>农夫山泉5L</td><td>10桶</td><td>¥180</td><td>12:10</td><td>历下区经十路11111号</td><td><span class="tag green">已完成</span></td><td><a>详情</a></td></tr>
+      <tr><td class="mono">#SK27010</td><td>绿地中心</td><td>怡宝4.5Lx4</td><td>20箱</td><td>¥560</td><td>12:35</td><td>市中区共青团路</td><td><span class="tag gray">已取消</span></td><td><a>详情</a></td></tr>
+    </tbody>
+  </table>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-size:11px;color:var(--text3)">
+    <span>显示 1-10 / 共 287 条</span>
+    <div style="display:flex;gap:4px">
+      <button class="btn btn-outline btn-sm" disabled>‹</button>
+      <button class="btn btn-primary btn-sm">1</button>
+      <button class="btn btn-outline btn-sm">2</button>
+      <button class="btn btn-outline btn-sm">3</button>
+      <button class="btn btn-outline btn-sm">…</button>
+      <button class="btn btn-outline btn-sm">29</button>
+      <button class="btn btn-outline btn-sm">›</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───── MODULE: 配送调度 ───── -->
+<div class="module-view" id="mod-delivery">
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-icon teal">🚚</div><div><div class="kpi-value">3</div><div class="kpi-label">在途车辆</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon green">📦</div><div><div class="kpi-value">32</div><div class="kpi-label">配送中订单</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon blue">⏱</div><div><div class="kpi-value">94%</div><div class="kpi-label">准时率</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon orange">⚠️</div><div><div class="kpi-value" style="color:var(--warn)">1</div><div class="kpi-label">超时预警</div></div></div>
+  </div>
+  <h3 class="section-title">配送区域实时状态</h3>
+  <div class="zone-grid">
+    <div class="zone-card">
+      <h4>📍 历下区 → 高新区 <span class="tag teal">进行中</span></h4>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:4px">司机：张师傅 · 鲁A·DK3829</div>
+      <div class="zone-progress"><div class="zone-progress-fill zpf-active" style="width:80%"></div></div>
+      <div class="zone-meta"><span>12/15 单已完成</span><span>ETA 15:30</span></div>
+      <div style="margin-top:8px;font-size:10px;color:var(--text3)">下一站：齐鲁软件园 · 4箱怡宝</div>
+    </div>
+    <div class="zone-card">
+      <h4>📍 市中区 → 槐荫区 <span class="tag orange">有延误</span></h4>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:4px">司机：李师傅 · 鲁A·FH3821</div>
+      <div class="zone-progress"><div class="zone-progress-fill zpf-warn" style="width:55%"></div></div>
+      <div class="zone-meta"><span>8/15 单已完成</span><span style="color:var(--warn)">延误 28 分钟</span></div>
+      <div style="margin-top:8px;font-size:10px;color:var(--warn)">#SK27001 已超时，客户催促</div>
+    </div>
+    <div class="zone-card">
+      <h4>📍 天桥区 <span class="tag green">已完成</span></h4>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:4px">司机：王师傅 · 鲁A·CM7412</div>
+      <div class="zone-progress"><div class="zone-progress-fill zpf-done" style="width:100%"></div></div>
+      <div class="zone-meta"><span>10/10 单已完成 ✓</span><span>已收车</span></div>
+      <div style="margin-top:8px;font-size:10px;color:var(--spring)">全部准时，满意度 5.0</div>
+    </div>
+    <div class="zone-card" style="border-style:dashed;display:flex;align-items:center;justify-content:center;min-height:100px;cursor:pointer;opacity:.6;transition:var(--t)">
+      <div style="text-align:center;color:var(--text3)"><div style="font-size:24px">＋</div><div style="font-size:12px">新增路线</div></div>
+    </div>
+  </div>
+  <h3 class="section-title">待分配订单</h3>
+  <table class="data-table">
+    <thead><tr><th>订单号</th><th>客户</th><th>商品</th><th>地址</th><th>期望时间</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">#SK27002</td><td>复旦复华科技</td><td>怡宝4.5Lx4 x 15箱</td><td>杨浦区国权路525号</td><td>14:00-16:00</td><td><button class="btn btn-primary btn-sm">分配司机</button></td></tr>
+      <tr><td class="mono">#SK27007</td><td>济南CBD万达</td><td>恒大冰泉5L x 25桶</td><td>历下区经四路</td><td>15:00-17:00</td><td><button class="btn btn-primary btn-sm">分配司机</button></td></tr>
+      <tr><td class="mono">#SK27008</td><td>省立医院</td><td>崂山矿泉18.9L x 60桶</td><td>槐荫区经五路324号</td><td>14:00-16:00</td><td><button class="btn btn-primary btn-sm">分配司机</button></td></tr>
+      <tr><td class="mono">#SK27011</td><td>济南一中</td><td>农夫山泉5L x 30桶</td><td>历城区二环东路</td><td>16:00-18:00</td><td><button class="btn btn-primary btn-sm">分配司机</button></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ───── MODULE: 库存管理 ───── -->
+<div class="module-view" id="mod-inventory">
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-icon teal">📦</div><div><div class="kpi-value">24</div><div class="kpi-label">SKU 总数</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon green">✅</div><div><div class="kpi-value">22</div><div class="kpi-label">库存正常</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon orange">⚠️</div><div><div class="kpi-value" style="color:var(--warn)">2</div><div class="kpi-label">库存不足</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon blue">📊</div><div><div class="kpi-value">¥48,200</div><div class="kpi-label">库存总值</div></div></div>
+  </div>
+  <h3 class="section-title">库存明细</h3>
+  <div class="inv-grid">
+    <div class="inv-card critical">
+      <div class="alert-badge">库存不足</div>
+      <div class="stock-num low">8</div>
+      <div class="stock-name">农夫山泉 5L 桶装</div>
+      <div class="stock-meta">安全库存：10桶 · NF20241101</div>
+      <div class="stock-bar"><div class="stock-bar-fill sbf-low" style="width:16%"></div></div>
+      <div style="margin-top:10px"><button class="btn btn-warn btn-sm" style="width:100%;justify-content:center">立即补货</button></div>
+    </div>
+    <div class="inv-card critical">
+      <div class="alert-badge">库存不足</div>
+      <div class="stock-num low">5</div>
+      <div class="stock-name">恒大冰泉 5L 桶装</div>
+      <div class="stock-meta">安全库存：10桶 · HD20241028</div>
+      <div class="stock-bar"><div class="stock-bar-fill sbf-low" style="width:10%"></div></div>
+      <div style="margin-top:10px"><button class="btn btn-warn btn-sm" style="width:100%;justify-content:center">立即补货</button></div>
+    </div>
+    <div class="inv-card"><div class="stock-num">34</div><div class="stock-name">怡宝 4.5L x 4 箱装</div><div class="stock-meta">安全库存：15箱 · YB20241105</div><div class="stock-bar"><div class="stock-bar-fill sbf-safe" style="width:68%"></div></div></div>
+    <div class="inv-card"><div class="stock-num">56</div><div class="stock-name">崂山矿泉 18.9L 桶装</div><div class="stock-meta">安全库存：20桶 · LS20241103</div><div class="stock-bar"><div class="stock-bar-fill sbf-safe" style="width:75%"></div></div></div>
+    <div class="inv-card"><div class="stock-num">42</div><div class="stock-name">景田百岁山 15L 桶装</div><div class="stock-meta">安全库存：15桶 · JT20241020</div><div class="stock-bar"><div class="stock-bar-fill sbf-safe" style="width:70%"></div></div></div>
+    <div class="inv-card"><div class="stock-num">120</div><div class="stock-name">农夫山泉 550ml x 24</div><div class="stock-meta">安全库存：50箱 · NF20241015</div><div class="stock-bar"><div class="stock-bar-fill sbf-safe" style="width:90%"></div></div></div>
+  </div>
+  <h3 class="section-title">批次追踪</h3>
+  <table class="data-table">
+    <thead><tr><th>批号</th><th>商品</th><th>入库日期</th><th>数量</th><th>供应商</th><th>质检状态</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">NF20241101</td><td>农夫山泉5L</td><td>2024-11-01</td><td>50桶</td><td>农夫山泉济南经销</td><td><span class="tag green">合格</span></td><td><a>详情</a></td></tr>
+      <tr><td class="mono">HD20241028</td><td>恒大冰泉5L</td><td>2024-10-28</td><td>30桶</td><td>恒大冰泉山东代理</td><td><span class="tag green">合格</span></td><td><a>详情</a></td></tr>
+      <tr style="background:var(--warn-bg)"><td class="mono">FT241029030</td><td>饮用水样品</td><td>2024-10-30</td><td>—</td><td>与君创业运营</td><td><span class="tag orange">菌落超标 18x</span></td><td><a style="color:var(--warn)">暂停发货</a></td></tr>
+      <tr><td class="mono">YB20241105</td><td>怡宝4.5Lx4</td><td>2024-11-05</td><td>60箱</td><td>怡宝济南总代</td><td><span class="tag green">合格</span></td><td><a>详情</a></td></tr>
+      <tr><td class="mono">LS20241103</td><td>崂山矿泉18.9L</td><td>2024-11-03</td><td>80桶</td><td>崂山矿泉山东分公司</td><td><span class="tag green">合格</span></td><td><a>详情</a></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ───── MODULE: 客户管理 ───── -->
+<div class="module-view" id="mod-customers">
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-icon teal">👥</div><div><div class="kpi-value">326</div><div class="kpi-label">客户总数</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon green">🏢</div><div><div class="kpi-value">47</div><div class="kpi-label">企业客户</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon blue">🏠</div><div><div class="kpi-value">279</div><div class="kpi-label">个人客户</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon orange">⭐</div><div><div class="kpi-value">68%</div><div class="kpi-label">复购率</div></div></div>
+  </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="🔍 搜索客户名称 / 电话...">
+    <select><option>全部类型</option><option>企业</option><option>个人</option><option>政府/事业</option></select>
+    <select><option>全部等级</option><option>VIP</option><option>普通</option></select>
+    <span class="spacer"></span>
+    <span style="font-size:11px;color:var(--text3)">共 326 位</span>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>客户名称</th><th>类型</th><th>联系人</th><th>电话</th><th>累计订单</th><th>累计消费</th><th>等级</th><th>最近下单</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr><td><strong>华润置地（济南）</strong></td><td><span class="tag teal">企业</span></td><td>王经理</td><td>0531-8***-****</td><td>156</td><td>¥28,340</td><td><span style="color:#f5a623;font-weight:600">VIP</span></td><td>05-27</td><td><a>详情</a> · <a>下单</a></td></tr>
+      <tr><td><strong>复旦复华科技</strong></td><td><span class="tag teal">企业</span></td><td>李总</td><td>021-5***-****</td><td>89</td><td>¥15,620</td><td><span style="color:#f5a623;font-weight:600">VIP</span></td><td>05-27</td><td><a>详情</a> · <a>下单</a></td></tr>
+      <tr><td><strong>历下区政府</strong></td><td><span class="tag green">政府</span></td><td>赵主任</td><td>0531-8***-****</td><td>234</td><td>¥42,100</td><td><span style="color:#f5a623;font-weight:600">VIP</span></td><td>05-27</td><td><a>详情</a> · <a>下单</a></td></tr>
+      <tr><td><strong>山东大学食堂</strong></td><td><span class="tag green">事业单位</span></td><td>刘主任</td><td>0531-8***-****</td><td>312</td><td>¥56,800</td><td><span style="color:#f5a623;font-weight:600">VIP</span></td><td>05-27</td><td><a>详情</a> · <a>下单</a></td></tr>
+      <tr><td><strong>与君创业运营</strong></td><td><span class="tag teal">企业</span></td><td>陈总</td><td>0531-8***-****</td><td>45</td><td>¥8,200</td><td>普通</td><td>05-26</td><td><a>详情</a> · <a>下单</a></td></tr>
+      <tr><td><strong>浪潮集团</strong></td><td><span class="tag teal">企业</span></td><td>孙主管</td><td>0531-8***-****</td><td>67</td><td>¥12,050</td><td>普通</td><td>05-27</td><td><a>详情</a> · <a>下单</a></td></tr>
+      <tr><td><strong>省立医院</strong></td><td><span class="tag green">事业单位</span></td><td>周科长</td><td>0531-8***-****</td><td>198</td><td>¥35,400</td><td><span style="color:#f5a623;font-weight:600">VIP</span></td><td>05-27</td><td><a>详情</a> · <a>下单</a></td></tr>
+      <tr><td><strong>陈先生</strong></td><td><span class="tag gray">个人</span></td><td>陈先生</td><td>138****6789</td><td>12</td><td>¥1,860</td><td>普通</td><td>05-27</td><td><a>详情</a> · <a>下单</a></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ───── MODULE: 内容标签 ───── -->
+<div class="module-view" id="mod-content">
+  <h3 class="section-title">选择内容标签</h3>
+  <p style="font-size:12px;color:var(--text2);margin-bottom:16px">选择标签后，系统自动从水库知识库调取相关内容，展示在你的小程序首页。</p>
+  <div class="tag-grid" style="margin-bottom:20px">
+    <span class="tag-select selected" onclick="this.classList.toggle('selected')">水质 · QUALITY</span>
+    <span class="tag-select selected" onclick="this.classList.toggle('selected')">水源 · SOURCE</span>
+    <span class="tag-select selected" onclick="this.classList.toggle('selected')">饮水健康 · HEALTH</span>
+    <span class="tag-select" onclick="this.classList.toggle('selected')">水与文化 · CULTURE</span>
+    <span class="tag-select selected" onclick="this.classList.toggle('selected')">身体与水 · BODY</span>
+    <span class="tag-select" onclick="this.classList.toggle('selected')">季节饮水 · SEASON</span>
+    <span class="tag-select" onclick="this.classList.toggle('selected')">茶与水 · TEA</span>
+    <span class="tag-select" onclick="this.classList.toggle('selected')">水质检测 · TEST</span>
+    <span class="tag-select" onclick="this.classList.toggle('selected')">水源地探访 · TRAVEL</span>
+    <span class="tag-select" onclick="this.classList.toggle('selected')">饮水设备 · DEVICE</span>
+  </div>
+  <div class="panel-layout">
+    <div class="card">
+      <h3>已选标签预览</h3>
+      <p style="font-size:11px;color:var(--text3);margin-bottom:12px">你的客户将看到以下内容类型的文章</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="tag teal">水质 · QUALITY</span>
+        <span class="tag teal">水源 · SOURCE</span>
+        <span class="tag teal">饮水健康 · HEALTH</span>
+        <span class="tag teal">身体与水 · BODY</span>
+        <span class="tag teal">茶与水 · TEA</span>
+        <span class="tag teal">水质检测 · TEST</span>
+        <span class="tag teal">水源地探访 · TRAVEL</span>
+        <span class="tag teal">饮水设备 · DEVICE</span>
+      </div>
+    </div>
+    <div class="right-panel">
+      <h3>小程序预览</h3>
+      <p style="font-size:10px;color:var(--text3);margin-bottom:10px">你的小程序首页将展示以下风格的内容</p>
+      <div class="content-preview">
+        <div class="preview-item"><div class="pv-img"></div><div><div class="pv-title">TDS 值越低越好吗？</div><div class="pv-meta">QUALITY · 6 min read</div></div></div>
+        <div class="preview-item"><div class="pv-img"></div><div><div class="pv-title">长白山：火山如何成为亚洲水塔</div><div class="pv-meta">SOURCE · 8 min read</div></div></div>
+        <div class="preview-item"><div class="pv-img"></div><div><div class="pv-title">喝水的黄金时间表</div><div class="pv-meta">BODY · 4 min read</div></div></div>
+        <div class="preview-item"><div class="pv-img"></div><div><div class="pv-title">什么样的水适合泡龙井</div><div class="pv-meta">TEA · 5 min read</div></div></div>
+        <div class="preview-item"><div class="pv-img"></div><div><div class="pv-title">家用净水器怎么选</div><div class="pv-meta">DEVICE · 7 min read</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───── MODULE: 结算 & 设置 ───── -->
+<div class="module-view" id="mod-settlement">
+  <div class="cards-grid">
+    <div class="card">
+      <h3>本月结算汇总</h3>
+      <div class="card-row"><span class="label">订单总数</span><span class="value">287 单</span></div>
+      <div class="card-row"><span class="label">总金额</span><span class="value">¥38,420</span></div>
+      <div class="card-row"><span class="label">平台服务费 (5%)</span><span class="value">¥1,921</span></div>
+      <div class="card-row"><span class="label">实结金额</span><span class="value" style="color:var(--deep);font-size:15px;font-family:var(--serif-en)">¥36,499</span></div>
+      <div style="margin-top:14px"><button class="btn btn-primary btn-sm" style="width:100%;justify-content:center">查看结算明细</button></div>
+    </div>
+    <div class="card">
+      <h3>结算记录</h3>
+      <div class="card-row"><span class="label">2026年5月</span><span class="value">¥36,499</span></div>
+      <div class="card-row"><span class="label">2026年4月</span><span class="value">¥32,150</span></div>
+      <div class="card-row"><span class="label">2026年3月</span><span class="value">¥28,730</span></div>
+      <div class="card-row"><span class="label">2026年2月</span><span class="value">¥24,510</span></div>
+      <div class="card-row"><span class="label">2026年1月</span><span class="value">¥21,200</span></div>
+    </div>
+  </div>
+
+  <h3 class="section-title">基础设置</h3>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="form-group"><label>水站名称</label><input type="text" value="水库水业管理平台"></div>
+      <div class="form-row">
+        <div class="form-group"><label>联系电话</label><input type="text" value="400-021-9756"></div>
+        <div class="form-group"><label>服务邮箱</label><input type="text" value="help@shuiku.com"></div>
+      </div>
+      <div class="form-group"><label>默认配送范围</label><select><option>济南市全境</option><option>仅限市区</option></select></div>
+      <button class="btn btn-primary btn-sm" style="margin-top:8px">保存</button>
+    </div>
+    <div class="card">
+      <h3>通知偏好</h3>
+      <div class="toggle-row"><div class="toggle-label">库存预警<small>库存低于安全线自动提醒</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-label">配送超时<small>配送超时立即通知</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-label">新订单通知<small>实时推送新订单</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-label">每日汇总<small>每天早上 8:00</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-label">质检异常<small>超标项立即通知</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>系统信息</h3>
+    <div class="card-row"><span class="label">系统版本</span><span class="value">v2.1.0</span></div>
+    <div class="card-row"><span class="label">AI 模型</span><span class="value" style="color:var(--spring)">运行正常</span></div>
+    <div class="card-row"><span class="label">数据同步</span><span class="value" style="color:var(--spring)">实时</span></div>
+    <div class="card-row"><span class="label">最后备份</span><span class="value">2026-05-27 08:00</span></div>
+    <div class="card-row"><span class="label">存储用量</span><span class="value">2.4 GB / 50 GB</span></div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn btn-outline btn-sm" style="flex:1;justify-content:center">手动同步</button>
+      <button class="btn btn-outline btn-sm" style="flex:1;justify-content:center">立即备份</button>
+    </div>
+  </div>
+</div>
+
+  </div><!-- .main-body -->
+</main>
+
+</div><!-- .layout -->
+
+<script>
+function switchModule(name){
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.module-view').forEach(el=>el.classList.remove('active'));
+  document.querySelector(`[data-module="${name}"]`).classList.add('active');
+  document.getElementById('mod-'+name).classList.add('active');
+
+  const titles={
+    dashboard:'Dashboard',orders:'订单管理',delivery:'配送调度',
+    inventory:'库存管理',customers:'客户管理',content:'内容标签',settlement:'结算 & 设置'
+  };
+  const actions={
+    dashboard:'<button class="btn btn-outline btn-sm">📥 导出报表</button><button class="btn btn-primary btn-sm">＋ 新建</button>',
+    orders:'<button class="btn btn-outline btn-sm">📥 导出</button><button class="btn btn-primary btn-sm">＋ 新建订单</button>',
+    delivery:'<button class="btn btn-outline btn-sm">📋 今日排程</button><button class="btn btn-primary btn-sm">＋ 分配任务</button>',
+    inventory:'<button class="btn btn-outline btn-sm">📥 导出报表</button><button class="btn btn-warn btn-sm">⚠️ 生成采购单</button><button class="btn btn-primary btn-sm">＋ 入库登记</button>',
+    customers:'<button class="btn btn-outline btn-sm">📥 导出</button><button class="btn btn-primary btn-sm">＋ 新增客户</button>',
+    content:'<button class="btn btn-primary btn-sm">💾 保存标签</button>',
+    settlement:'<button class="btn btn-outline btn-sm">📥 导出账单</button>'
+  };
+  document.getElementById('moduleTitle').textContent=titles[name]||name;
+  document.querySelector('.h-actions').innerHTML=actions[name]||'';
+}
+</script>
+
+</body>
+</html>

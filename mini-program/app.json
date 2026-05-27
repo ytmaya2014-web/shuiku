@@ -1,0 +1,49 @@
+{
+  "pages": [
+    "pages/discover/discover",
+    "pages/detail/detail",
+    "pages/shop/shop",
+    "pages/orders/orders",
+    "pages/me/me"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTitleText": "水库",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F4F9FA"
+  },
+  "tabBar": {
+    "color": "#8CA6A8",
+    "selectedColor": "#0B5E61",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/discover/discover",
+        "text": "发现",
+        "iconPath": "static/icon-discover.png",
+        "selectedIconPath": "static/icon-discover-active.png"
+      },
+      {
+        "pagePath": "pages/shop/shop",
+        "text": "订水",
+        "iconPath": "static/icon-shop.png",
+        "selectedIconPath": "static/icon-shop-active.png"
+      },
+      {
+        "pagePath": "pages/orders/orders",
+        "text": "订单",
+        "iconPath": "static/icon-orders.png",
+        "selectedIconPath": "static/icon-orders-active.png"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的",
+        "iconPath": "static/icon-me.png",
+        "selectedIconPath": "static/icon-me-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

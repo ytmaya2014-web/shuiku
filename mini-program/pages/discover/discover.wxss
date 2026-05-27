@@ -1,0 +1,160 @@
+/* ═══════════ 水库·发现页 · 精密自然 ═══════════ */
+
+page {
+  background: #F4F9FA;
+}
+
+.container { padding-bottom: 40rpx; }
+
+/* ─── Hero ─── */
+.hero-card { margin: 16rpx 24rpx 8rpx; }
+.hero-bg {
+  height: 640rpx; border-radius: 32rpx; overflow: hidden;
+  background: linear-gradient(160deg, #0a2a2c 0%, #0B5E61 30%, #14A3B8 60%, #7BC67E 100%);
+  position: relative;
+}
+.hero-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 48rpx 40rpx 44rpx; color: #fff;
+  background: linear-gradient(180deg, transparent 0%, rgba(10,33,35,.65) 100%);
+}
+.hero-tag {
+  font-size: 20rpx; font-weight: 600; letter-spacing: 6rpx;
+  color: rgba(255,255,255,.85); margin-bottom: 16rpx;
+}
+.hero-title {
+  font-size: 44rpx; font-weight: 700; line-height: 1.25;
+  letter-spacing: 2rpx; margin-bottom: 10rpx;
+}
+.hero-sub {
+  font-size: 26rpx; font-style: italic; color: rgba(255,255,255,.7);
+  margin-bottom: 16rpx; font-family: Georgia, 'Times New Roman', serif;
+}
+.hero-meta {
+  font-size: 20rpx; color: rgba(255,255,255,.5); letter-spacing: 2rpx;
+}
+
+/* ─── Audio strip ─── */
+.audio-strip {
+  margin: 0 24rpx 32rpx; padding: 22rpx 28rpx;
+  background: #E4F2F3; border-radius: 20rpx;
+  display: flex; align-items: center; gap: 20rpx;
+}
+.audio-play-btn {
+  width: 72rpx; height: 72rpx; border-radius: 50%;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4rpx 16rpx rgba(11,94,97,.08); flex-shrink: 0;
+}
+.audio-play-icon {
+  width: 0; height: 0; border-style: solid;
+  border-width: 12rpx 0 12rpx 20rpx;
+  border-color: transparent transparent transparent #0B5E61;
+  margin-left: 6rpx;
+}
+.audio-info { flex: 1; min-width: 0; }
+.audio-title {
+  font-size: 28rpx; font-weight: 600; color: #1A3B3C;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.audio-sub { font-size: 20rpx; color: #8CA6A8; margin-top: 4rpx; }
+.audio-dur { font-size: 26rpx; color: #8CA6A8; font-weight: 500; flex-shrink: 0; }
+
+/* ─── Category nav ─── */
+.cat-nav { margin-bottom: 36rpx; }
+.cat-list {
+  display: flex; padding: 0 24rpx;
+  border-bottom: 2rpx solid #D8EAEC;
+}
+.cat-item {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12rpx 28rpx 18rpx; position: relative; flex-shrink: 0;
+}
+.cat-en {
+  font-size: 18rpx; font-weight: 500; letter-spacing: 2rpx;
+  color: #8CA6A8; margin-bottom: 2rpx;
+}
+.cat-cn { font-size: 22rpx; color: #8CA6A8; }
+.cat-item.active .cat-en,
+.cat-item.active .cat-cn { color: #0B5E61; font-weight: 600; }
+.cat-item.active::after {
+  position: absolute; bottom: -2rpx; left: 28rpx; right: 28rpx;
+  height: 4rpx; background: #0B5E61; border-radius: 2rpx;
+}
+
+/* ─── Card A: Full-bleed image ─── */
+.card-a { margin: 0 24rpx 64rpx; }
+.card-a-img {
+  width: 100%; height: 420rpx; border-radius: 24rpx; overflow: hidden;
+  position: relative;
+  background: linear-gradient(160deg, #1a3b3c 0%, #0B5E61 40%, #14A3B8 70%, #7BC67E 100%);
+}
+.card-a-tag {
+  position: absolute; top: 24rpx; left: 28rpx; z-index: 2;
+  font-size: 18rpx; font-weight: 600; letter-spacing: 3rpx;
+  color: #fff; background: rgba(255,255,255,.2);
+  padding: 6rpx 18rpx; border-radius: 32rpx;
+}
+.card-a-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 1;
+  padding: 32rpx 28rpx; color: #fff;
+  background: linear-gradient(180deg, transparent 0%, rgba(10,33,35,.6) 100%);
+}
+.card-a-title {
+  font-size: 36rpx; font-weight: 700; line-height: 1.3;
+  margin-bottom: 8rpx;
+}
+.card-a-sub {
+  font-size: 24rpx; font-style: italic; color: rgba(255,255,255,.7);
+  margin-bottom: 6rpx; font-family: Georgia, serif;
+}
+.card-a-meta {
+  font-size: 20rpx; color: rgba(255,255,255,.45); letter-spacing: 2rpx;
+}
+
+/* ─── Card B: Text + Image ─── */
+.card-b {
+  margin: 0 24rpx 64rpx; display: flex; gap: 24rpx; align-items: center;
+}
+.card-b-text { flex: 1; min-width: 0; }
+.card-b-tag {
+  font-size: 18rpx; font-weight: 600; letter-spacing: 3rpx;
+  color: #0B5E61; margin-bottom: 12rpx;
+}
+.card-b-title {
+  font-size: 32rpx; font-weight: 700; line-height: 1.35;
+  color: #1A3B3C; margin-bottom: 8rpx;
+}
+.card-b-sub {
+  font-size: 22rpx; font-style: italic; color: #8CA6A8;
+  margin-bottom: 12rpx; font-family: Georgia, serif;
+}
+.card-b-excerpt {
+  font-size: 24rpx; color: #5A7A7C; line-height: 1.6;
+  overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  margin-bottom: 14rpx;
+}
+.card-b-meta { font-size: 20rpx; color: #8CA6A8; letter-spacing: 2rpx; }
+.card-b-img {
+  width: 200rpx; height: 200rpx; border-radius: 20rpx; flex-shrink: 0;
+  background: linear-gradient(160deg, #0B5E61 0%, #14A3B8 50%, #7BC67E 100%);
+}
+
+/* ─── Load more ─── */
+.load-more { text-align: center; padding: 20rpx 0 48rpx; }
+.load-more text {
+  font-size: 20rpx; color: #8CA6A8; letter-spacing: 4rpx;
+  border-bottom: 2rpx solid #D8EAEC; padding-bottom: 8rpx;
+}
+
+/* ─── Footer ─── */
+.footer-zone { margin: 0 24rpx; padding: 32rpx 0 16rpx; text-align: center; }
+.footer-quote { font-size: 26rpx; color: #5A7A7C; margin-bottom: 24rpx; }
+.footer-tool {
+  display: inline-flex; align-items: center; gap: 12rpx;
+  padding: 22rpx 44rpx; background: #fff; border: 2rpx solid #D8EAEC;
+  border-radius: 32rpx; font-size: 26rpx; color: #0B5E61;
+}
+
+/* ─── Loading / Empty ─── */
+.loading-state { text-align: center; padding: 120rpx 40rpx; color: #8CA6A8; font-size: 28rpx; }

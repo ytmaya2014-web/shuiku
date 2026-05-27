@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水库 · 内容管理后台</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Noto+Serif+SC:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ ROOT ═══════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --deep:#0B5E61;--teal:#0D7377;--aqua:#14A3B8;--spring:#7BC67E;
+  --mist:#B8DFE2;--foam:#E4F2F3;--bg:#F4F9FA;--surface:#FFFFFF;
+  --text:#1A3B3C;--text2:#5A7A7C;--text3:#8CA6A8;--border:#D8EAEC;
+  --warn:#E8734A;--warn-bg:#FDF0EB;--warn-border:#f5d5c5;
+  --serif:'Noto Serif SC','Songti SC',serif;
+  --serif-en:'Playfair Display','DM Serif Display',Georgia,serif;
+  --sans:'DM Sans',-apple-system,sans-serif;
+  --mono:'JetBrains Mono','SF Mono','Fira Code',monospace;
+  --r:10px;--r-lg:14px;--r-xl:20px;
+  --shadow:0 2px 8px rgba(11,94,97,.06);
+  --shadow-lg:0 4px 20px rgba(11,94,97,.1);
+  --t:.25s cubic-bezier(.4,0,.2,1);
+}
+html{font-size:15px;-webkit-font-smoothing:antialiased}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.5;height:100vh;overflow:hidden}
+.layout{display:flex;height:100vh}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--mist);border-radius:2px}
+
+/* ═══════════════ SIDEBAR ═══════════════ */
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.side-logo{padding:18px 18px 14px;border-bottom:1px solid var(--border)}
+.side-logo .lt{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--deep);display:flex;align-items:center;gap:7px}
+.side-logo .ld{width:8px;height:13px;background:linear-gradient(180deg,var(--aqua),var(--deep));border-radius:50% 50% 50% 50%/30% 30% 70% 70%}
+.side-logo .ls{font-size:9px;color:var(--text3);margin-top:2px;letter-spacing:.03em}
+.side-nav{flex:1;overflow-y:auto;padding:8px}
+.ns-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);padding:8px 10px 6px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);cursor:pointer;transition:var(--t);font-size:13px;color:var(--text2);font-weight:500}
+.nav-item:hover{background:var(--foam);color:var(--text)}
+.nav-item.active{background:var(--foam);color:var(--deep);font-weight:600}
+.nav-item .ni{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav-item .badge{margin-left:auto;background:var(--deep);color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;font-weight:600;min-width:18px;text-align:center}
+.side-footer{padding:12px 16px;border-top:1px solid var(--border);font-size:10px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.side-footer .fd{width:6px;height:6px;border-radius:50%;background:var(--spring);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ═══════════════ MAIN ═══════════════ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.main-header{padding:14px 24px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.main-header h2{font-family:var(--serif-en);font-size:18px;color:var(--text);font-weight:500}
+.h-actions{display:flex;gap:8px;align-items:center}
+.main-body{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* Modules */
+.module-view{display:none}
+.module-view.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════ COMPONENTS ═══════════════ */
+.btn{padding:7px 16px;border-radius:var(--r);font-size:12px;font-family:var(--sans);font-weight:500;cursor:pointer;transition:var(--t);border:none;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:linear-gradient(135deg,var(--aqua),var(--teal));color:#fff}
+.btn-primary:hover{box-shadow:0 4px 12px rgba(13,115,119,.25);transform:translateY(-1px)}
+.btn-outline{background:var(--surface);border:1px solid var(--border);color:var(--text2)}
+.btn-outline:hover{background:var(--foam);border-color:var(--mist)}
+.btn-sm{padding:4px 10px;font-size:11px;border-radius:6px}
+.btn-danger{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border)}
+.btn-danger:hover{background:#fce8dd}
+
+/* Table */
+.data-table{width:100%;border-collapse:collapse;font-size:12px;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--border)}
+.data-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);font-weight:600;padding:11px 14px;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--foam);color:var(--text)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--bg)}
+.data-table .mono{font-family:var(--mono);font-size:10px;color:var(--text2)}
+
+/* Tags */
+.tag{display:inline-block;padding:2px 10px;border-radius:10px;font-size:10px;font-weight:600;white-space:nowrap}
+.tag.teal{background:var(--foam);color:var(--teal)}
+.tag.green{background:#E8F5E9;color:#5B9A5F}
+.tag.gray{background:#F0F0F0;color:#888}
+.tag.orange{background:var(--warn-bg);color:var(--warn)}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:12px 14px;background:var(--surface);border-radius:var(--r);border:1px solid var(--border)}
+.filter-bar input,.filter-bar select{padding:7px 12px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;font-family:var(--sans);color:var(--text);background:var(--bg);outline:none;transition:var(--t)}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--aqua)}
+.filter-bar input{min-width:180px}
+.spacer{flex:1}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi-card{background:var(--surface);border-radius:var(--r-lg);padding:16px 18px;border:1px solid var(--border);display:flex;align-items:center;gap:12px;transition:var(--t)}
+.kpi-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.kpi-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.kpi-icon.teal{background:var(--foam);color:var(--teal)}
+.kpi-icon.green{background:#E8F5E9;color:var(--spring)}
+.kpi-icon.blue{background:#E3F2FD;color:#1976D2}
+.kpi-icon.orange{background:var(--warn-bg);color:var(--warn)}
+.kpi-value{font-family:var(--serif-en);font-size:24px;color:var(--text);line-height:1.1}
+.kpi-label{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* ═══════════════ EDITOR ═══════════════ */
+.editor-layout{display:grid;grid-template-columns:1fr 340px;gap:20px}
+.editor-main{display:flex;flex-direction:column;gap:16px}
+.editor-panel{display:flex;flex-direction:column;gap:16px}
+
+/* Card */
+.card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);padding:20px}
+.card h3{font-family:var(--serif-en);font-size:14px;color:var(--text);margin-bottom:14px;font-weight:500;display:flex;align-items:center;gap:8px}
+.card h3 .hint{font-size:10px;color:var(--text3);font-weight:400;letter-spacing:.03em}
+
+/* Form */
+.form-group{margin-bottom:14px}
+.form-group:last-child{margin-bottom:0}
+.form-group label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:5px;letter-spacing:.02em}
+.form-group .sublabel{font-size:10px;color:var(--text3);font-weight:400;margin-left:4px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-family:var(--sans);color:var(--text);background:var(--bg);outline:none;transition:var(--t);resize:vertical}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--aqua);background:var(--surface)}
+.form-group textarea{min-height:90px;line-height:1.7}
+.form-row{display:flex;gap:12px}
+.form-row .form-group{flex:1}
+
+/* Title field */
+.title-field{font-family:var(--serif);font-size:22px!important;font-weight:600!important;padding:14px 16px!important;letter-spacing:.02em}
+.subtitle-field{font-family:var(--serif-en);font-size:15px!important;font-style:italic;padding:12px 16px!important;color:var(--text2)!important}
+
+/* Body editor toolbar */
+.editor-toolbar{display:flex;gap:4px;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-bottom:none;border-radius:var(--r) var(--r) 0 0;flex-wrap:wrap}
+.editor-toolbar button{width:32px;height:28px;border-radius:4px;border:none;background:transparent;cursor:pointer;font-size:13px;color:var(--text2);transition:var(--t);display:flex;align-items:center;justify-content:center}
+.editor-toolbar button:hover{background:var(--foam);color:var(--text)}
+.editor-toolbar .sep{width:1px;background:var(--border);margin:0 4px}
+.editor-body{min-height:300px;padding:16px;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r);background:var(--surface);font-size:14px;line-height:1.8;color:var(--text);outline:none;font-family:var(--sans)}
+.editor-body:focus{border-color:var(--aqua)}
+.editor-body[contenteditable]:empty::before{content:'开始写作...';color:var(--text3)}
+
+/* Image upload */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--r);padding:40px 20px;text-align:center;cursor:pointer;transition:var(--t);background:var(--bg)}
+.upload-zone:hover{border-color:var(--aqua);background:var(--foam)}
+.upload-zone .uz-icon{font-size:32px;margin-bottom:8px;color:var(--text3)}
+.upload-zone .uz-text{font-size:12px;color:var(--text2)}
+.upload-zone .uz-hint{font-size:10px;color:var(--text3);margin-top:4px}
+.upload-preview{position:relative;border-radius:var(--r);overflow:hidden}
+.upload-preview img{width:100%;max-height:200px;object-fit:cover;display:block}
+.upload-preview .remove-btn{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;border:none;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+
+/* Tag select */
+.tag-grid{display:flex;flex-wrap:wrap;gap:6px}
+.tag-pill{padding:6px 14px;border-radius:16px;font-size:11px;font-weight:500;cursor:pointer;transition:var(--t);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-family:var(--sans)}
+.tag-pill:hover{border-color:var(--mist);background:var(--foam)}
+.tag-pill.selected{background:var(--deep);color:#fff;border-color:var(--deep)}
+
+/* Product link */
+.product-link-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:var(--r);margin-bottom:8px;font-size:12px}
+.product-link-item .pl-img{width:36px;height:36px;border-radius:6px;background:linear-gradient(135deg,var(--teal),var(--aqua));flex-shrink:0}
+.product-link-item .pl-info{flex:1}
+.product-link-item .pl-name{font-weight:600}
+.product-link-item .pl-spec{font-size:10px;color:var(--text3)}
+.product-link-item .pl-remove{color:var(--text3);cursor:pointer;font-size:16px;padding:4px}
+.product-link-item .pl-remove:hover{color:var(--warn)}
+
+/* Select dropdown with search */
+.select-search{position:relative}
+.select-search input{padding-right:30px}
+.select-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);max-height:200px;overflow-y:auto;z-index:50;display:none;box-shadow:var(--shadow-lg);margin-top:4px}
+.select-dropdown.show{display:block}
+.select-dropdown .sd-item{padding:10px 14px;cursor:pointer;font-size:12px;transition:var(--t);display:flex;align-items:center;gap:8px}
+.select-dropdown .sd-item:hover{background:var(--foam)}
+.select-dropdown .sd-item .sdi-img{width:28px;height:28px;border-radius:4px;background:linear-gradient(135deg,var(--teal),var(--aqua));flex-shrink:0}
+
+/* Publish bar */
+.publish-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r)}
+.publish-bar .pb-status{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.publish-bar .pb-actions{margin-left:auto;display:flex;gap:8px}
+
+/* Article card in list */
+.article-row{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:10px;transition:var(--t);cursor:pointer}
+.article-row:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.article-row .ar-img{width:80px;height:56px;border-radius:var(--r);background:linear-gradient(160deg,var(--teal),var(--aqua) 60%,var(--spring));flex-shrink:0;overflow:hidden;position:relative}
+.article-row .ar-img img{width:100%;height:100%;object-fit:cover}
+.article-row .ar-info{flex:1;min-width:0}
+.article-row .ar-title{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.article-row .ar-sub{font-family:var(--serif-en);font-size:11px;font-style:italic;color:var(--text3);margin-bottom:4px}
+.article-row .ar-meta{display:flex;gap:12px;font-size:10px;color:var(--text3);align-items:center}
+.article-row .ar-actions{display:flex;gap:6px;flex-shrink:0}
+
+/* Empty state */
+.empty-state{text-align:center;padding:60px 20px}
+.empty-state .es-icon{font-size:48px;margin-bottom:12px;opacity:.4}
+.empty-state .es-title{font-family:var(--serif);font-size:18px;color:var(--text);margin-bottom:4px}
+.empty-state .es-desc{font-size:12px;color:var(--text3);margin-bottom:16px}
+
+/* Preview modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,33,35,.5);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:var(--surface);border-radius:var(--r-xl);max-width:430px;width:90%;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(11,94,97,.3)}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-family:var(--serif-en);font-size:15px;font-weight:500}
+.modal-close{width:28px;height:28px;border-radius:50%;border:none;background:var(--bg);cursor:pointer;font-size:14px;color:var(--text2);display:flex;align-items:center;justify-content:center}
+.modal-body{padding:20px}
+.modal-body .preview-hero{width:100%;height:180px;border-radius:var(--r);background:linear-gradient(160deg,var(--teal),var(--aqua) 60%,var(--spring));margin-bottom:16px;position:relative;overflow:hidden}
+.modal-body .preview-hero .ph-texture{position:absolute;inset:0;opacity:.06;background-image:radial-gradient(circle at 30% 45%,#fff 1px,transparent 1px);background-size:60px 60px}
+.modal-body .preview-tag{font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--deep);margin-bottom:8px}
+.modal-body .preview-title{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.3;margin-bottom:4px}
+.modal-body .preview-sub{font-family:var(--serif-en);font-size:13px;font-style:italic;color:var(--text3);margin-bottom:12px}
+.modal-body .preview-body{font-size:13px;line-height:1.8;color:var(--text)}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar">
+  <div class="side-logo">
+    <div class="lt"><span class="ld"></span>水库</div>
+    <div class="ls">Content Management System</div>
+  </div>
+  <nav class="side-nav">
+    <div class="ns-label">内容管理</div>
+    <div class="nav-item active" data-module="articles" onclick="switchModule('articles')">
+      <span class="ni">📝</span> 文章管理
+      <span class="badge">48</span>
+    </div>
+    <div class="nav-item" data-module="editor" onclick="switchModule('editor')">
+      <span class="ni">✏️</span> 新建文章
+    </div>
+    <div class="nav-item" data-module="audio" onclick="switchModule('audio')">
+      <span class="ni">🎙️</span> 每日 60s
+      <span class="badge">7</span>
+    </div>
+    <div class="nav-item" data-module="videos" onclick="switchModule('videos')">
+      <span class="ni">▶️</span> 短视频
+      <span class="badge">23</span>
+    </div>
+    <div class="ns-label">系统</div>
+    <div class="nav-item" data-module="categories" onclick="switchModule('categories')">
+      <span class="ni">🏷️</span> 标签分类
+    </div>
+    <div class="nav-item" data-module="products-ref" onclick="switchModule('products-ref')">
+      <span class="ni">💧</span> 商品关联库
+    </div>
+  </nav>
+  <div class="side-footer"><span class="fd"></span>CMS v2.1 · 平台内部</div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main class="main">
+  <header class="main-header">
+    <h2 id="moduleTitle">Articles</h2>
+    <div class="h-actions" id="headerActions">
+      <button class="btn btn-outline btn-sm">📥 导出</button>
+      <button class="btn btn-primary btn-sm" onclick="switchModule('editor')">＋ 新建文章</button>
+    </div>
+  </header>
+  <div class="main-body" id="mainBody">
+
+<!-- ───── MODULE: 文章管理（列表） ───── -->
+<div class="module-view active" id="mod-articles">
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-icon teal">📝</div><div><div class="kpi-value">48</div><div class="kpi-label">文章总数</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon green">✅</div><div><div class="kpi-value">42</div><div class="kpi-label">已发布</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon blue">📋</div><div><div class="kpi-value">4</div><div class="kpi-label">草稿</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon orange">👁</div><div><div class="kpi-value">12.4k</div><div class="kpi-label">本周阅读量</div></div></div>
+  </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="🔍 搜索标题 / 标签...">
+    <select><option>全部状态</option><option>已发布</option><option>草稿</option><option>已下线</option></select>
+    <select><option>全部分类</option><option>水源 · SOURCE</option><option>水质 · QUALITY</option><option>健康 · HEALTH</option><option>文化 · CULTURE</option><option>身体 · BODY</option><option>季节 · SEASON</option></select>
+    <select><option>最近更新</option><option>最早发布</option><option>阅读量最高</option></select>
+    <span class="spacer"></span>
+    <span style="font-size:11px;color:var(--text3)">共 48 篇文章</span>
+  </div>
+
+  <div class="article-row" onclick="switchModule('editor')">
+    <div class="ar-img"><div style="width:100%;height:100%;background:linear-gradient(160deg,#0a2a2c,#0B5E61 40%,#14A3B8 70%,#7BC67E)"></div></div>
+    <div class="ar-info">
+      <div class="ar-title">每一滴水，都曾翻越群山</div>
+      <div class="ar-sub">The journey of a single drop from cloud to glass</div>
+      <div class="ar-meta"><span class="tag teal">SOURCE</span><span>10月29日</span><span>👁 2,847</span><span>6 min read</span></div>
+    </div>
+    <div class="ar-actions">
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();previewArticle(0)">👁</button>
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();switchModule('editor')">✏️</button>
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation()">⋮</button>
+    </div>
+  </div>
+
+  <div class="article-row" onclick="switchModule('editor')">
+    <div class="ar-img"><div style="width:100%;height:100%;background:linear-gradient(160deg,#1a3b3c,#0B5E61 40%,#14A3B8 70%,#7BC67E)"></div></div>
+    <div class="ar-info">
+      <div class="ar-title">长白山：一座火山如何成为亚洲水塔</div>
+      <div class="ar-sub">The volcano that became Asia's water tower</div>
+      <div class="ar-meta"><span class="tag teal">SOURCE</span><span>10月29日</span><span>👁 5,120</span><span>8 min read</span><span class="tag green">FEATURED</span></div>
+    </div>
+    <div class="ar-actions">
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();previewArticle(1)">👁</button>
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();switchModule('editor')">✏️</button>
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation()">⋮</button>
+    </div>
+  </div>
+
+  <div class="article-row" onclick="switchModule('editor')">
+    <div class="ar-img"><div style="width:100%;height:100%;background:linear-gradient(160deg,#0B5E61,#14A3B8 50%,#7BC67E)"></div></div>
+    <div class="ar-info">
+      <div class="ar-title">TDS 值越低越好吗？</div>
+      <div class="ar-sub">Debunking the purity myth</div>
+      <div class="ar-meta"><span class="tag teal">QUALITY</span><span>10月28日</span><span>👁 3,450</span><span>6 min read</span></div>
+    </div>
+    <div class="ar-actions">
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();previewArticle(2)">👁</button>
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();switchModule('editor')">✏️</button>
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation()">⋮</button>
+    </div>
+  </div>
+
+  <div class="article-row" onclick="switchModule('editor')">
+    <div class="ar-img"><div style="width:100%;height:100%;background:linear-gradient(160deg,var(--teal),var(--aqua) 60%,var(--spring))"></div></div>
+    <div class="ar-info">
+      <div class="ar-title">京都的水，东京的茶</div>
+      <div class="ar-sub">How water shapes the taste of a city</div>
+      <div class="ar-meta"><span class="tag teal">CULTURE</span><span>10月26日</span><span>👁 1,890</span><span>7 min read</span></div>
+    </div>
+    <div class="ar-actions">
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();previewArticle(3)">👁</button>
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();switchModule('editor')">✏️</button>
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation()">⋮</button>
+    </div>
+  </div>
+
+  <div class="article-row" style="opacity:.5" onclick="switchModule('editor')">
+    <div class="ar-img"><div style="width:100%;height:100%;background:linear-gradient(160deg,#5A7A7C,#8CA6A8)"></div></div>
+    <div class="ar-info">
+      <div class="ar-title">矿泉水、纯净水、白开水：到底喝哪个？</div>
+      <div class="ar-sub">A definitive guide to drinking water types</div>
+      <div class="ar-meta"><span class="tag gray">草稿</span><span>编辑中</span><span>6 min read</span></div>
+    </div>
+    <div class="ar-actions">
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();switchModule('editor')">✏️</button>
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation()">⋮</button>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:center;padding:20px 0">
+    <button class="btn btn-outline btn-sm">加载更多</button>
+  </div>
+</div>
+
+<!-- ───── MODULE: 新建/编辑文章 ───── -->
+<div class="module-view" id="mod-editor">
+  <div class="editor-layout">
+    <div class="editor-main">
+      <!-- Chinese title -->
+      <div class="card">
+        <div class="form-group">
+          <label>中文标题 <span class="sublabel">· 宋体展示，用户第一眼看到的</span></label>
+          <input type="text" class="title-field" placeholder="输入文章标题..." value="每一滴水，都曾翻越群山">
+        </div>
+        <div class="form-group">
+          <label>英文副题 <span class="sublabel">· 衬线体 Italic，作为视觉层次</span></label>
+          <input type="text" class="subtitle-field" placeholder="English subtitle in italic serif..." value="The journey of a single drop from cloud to glass">
+        </div>
+      </div>
+
+      <!-- Body editor -->
+      <div class="card">
+        <h3>正文</h3>
+        <div class="editor-toolbar">
+          <button title="加粗">B</button>
+          <button title="斜体"><i>I</i></button>
+          <button title="标题">H</button>
+          <span class="sep"></span>
+          <button title="引用">❝</button>
+          <button title="列表">•</button>
+          <button title="编号">1.</button>
+          <span class="sep"></span>
+          <button title="插入图片">🖼</button>
+          <button title="插入数据卡">📊</button>
+          <button title="分隔线">—</button>
+        </div>
+        <div class="editor-body" contenteditable="true">
+          <p>水是地球上最常见的物质之一，但每一滴水的旅程，都足以写成一部史诗。</p>
+          <p>从云层凝结，到落在高山之巅；从渗透岩层，到汇入地下暗河；从被人取用，到最终回归大海——这段旅程可能长达数千年。</p>
+          <p>我们喝到的每一口水，都曾是冰川的一部分，都曾在恐龙身边流过，都曾翻越你不曾见过的群山。</p>
+          <p>本文将从气象学、地质学和水文学三个角度，追踪一滴水从云到杯的完整旅程。</p>
+          <br>
+          <p><strong>一、云的诞生</strong></p>
+          <p>每一滴淡水，都始于海洋。太阳照射海面，水分蒸发升空，盐分留在海里。这是地球上最大规模的蒸馏过程，每天约有 1,170 立方公里的水从海洋蒸发。</p>
+          <p>水蒸气升到高空遇冷凝结，形成云。一朵中等大小的积云，含水量约为 500 吨——相当于 100 头大象的重量悬浮在你的头顶。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-panel">
+      <!-- Status & actions -->
+      <div class="card">
+        <h3>发布</h3>
+        <div class="form-group">
+          <label>状态</label>
+          <select><option>草稿</option><option selected>已发布</option><option>定时发布</option></select>
+        </div>
+        <div class="form-group">
+          <label>发布时间</label>
+          <input type="datetime-local" value="2026-05-27T08:00">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-primary" style="flex:1;justify-content:center">💾 保存</button>
+          <button class="btn btn-outline btn-sm" style="flex:1;justify-content:center" onclick="previewArticle(0)">👁 预览</button>
+        </div>
+      </div>
+
+      <!-- Category tags -->
+      <div class="card">
+        <h3>分类标签 <span class="hint">· 可多选</span></h3>
+        <div class="tag-grid">
+          <span class="tag-pill selected" onclick="this.classList.toggle('selected')">水源 · SOURCE</span>
+          <span class="tag-pill" onclick="this.classList.toggle('selected')">水质 · QUALITY</span>
+          <span class="tag-pill" onclick="this.classList.toggle('selected')">饮水健康 · HEALTH</span>
+          <span class="tag-pill" onclick="this.classList.toggle('selected')">水与文化 · CULTURE</span>
+          <span class="tag-pill" onclick="this.classList.toggle('selected')">身体与水 · BODY</span>
+          <span class="tag-pill" onclick="this.classList.toggle('selected')">季节饮水 · SEASON</span>
+        </div>
+      </div>
+
+      <!-- Cover image -->
+      <div class="card">
+        <h3>封面图片</h3>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('coverUpload').click()">
+          <div class="uz-icon">🖼️</div>
+          <div class="uz-text">点击上传封面图</div>
+          <div class="uz-hint">推荐 1200x800px · JPG/PNG/WebP · &lt; 2MB</div>
+        </div>
+        <input type="file" id="coverUpload" accept="image/*" style="display:none" onchange="handleCoverUpload(this)">
+        <div class="upload-preview" id="coverPreview" style="display:none">
+          <div class="remove-btn" onclick="removeCover()">×</div>
+        </div>
+      </div>
+
+      <!-- Product association -->
+      <div class="card">
+        <h3>关联商品 <span class="hint">· 可选</span></h3>
+        <div id="linkedProducts">
+          <div class="product-link-item">
+            <div class="pl-img"></div>
+            <div class="pl-info"><div class="pl-name">农夫山泉天然水 5L</div><div class="pl-spec">长白山 · 莫涯泉</div></div>
+            <span class="pl-remove" onclick="this.parentElement.remove()">×</span>
+          </div>
+        </div>
+        <div class="select-search" style="margin-top:8px">
+          <input type="text" placeholder="搜索并添加商品..." onfocus="this.nextElementSibling.classList.add('show')" onblur="setTimeout(()=>this.nextElementSibling.classList.remove('show'),200)" oninput="filterProducts(this.value)">
+          <div class="select-dropdown" id="productDropdown">
+            <div class="sd-item" onclick="addProduct('农夫山泉天然水 5L','长白山 · 莫涯泉')"><div class="sdi-img"></div><div>农夫山泉天然水 5L<span style="font-size:10px;color:var(--text3);margin-left:6px">长白山 · 莫涯泉</span></div></div>
+            <div class="sd-item" onclick="addProduct('怡宝纯净水 4.5Lx4','广东万绿湖')"><div class="sdi-img"></div><div>怡宝纯净水 4.5Lx4<span style="font-size:10px;color:var(--text3);margin-left:6px">广东万绿湖</span></div></div>
+            <div class="sd-item" onclick="addProduct('崂山矿泉水 18.9L','青岛崂山 · 深层花岗岩裂隙水')"><div class="sdi-img"></div><div>崂山矿泉水 18.9L<span style="font-size:10px;color:var(--text3);margin-left:6px">青岛崂山</span></div></div>
+            <div class="sd-item" onclick="addProduct('恒大冰泉低钠水 5L','长白山 · 银龙泉')"><div class="sdi-img"></div><div>恒大冰泉低钠水 5L<span style="font-size:10px;color:var(--text3);margin-left:6px">长白山 · 银龙泉</span></div></div>
+            <div class="sd-item" onclick="addProduct('景田百岁山 15L','惠州罗浮山')"><div class="sdi-img"></div><div>景田百岁山 15L<span style="font-size:10px;color:var(--text3);margin-left:6px">惠州罗浮山</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEO / meta -->
+      <div class="card">
+        <h3>SEO & 元数据</h3>
+        <div class="form-group">
+          <label>阅读时长（分钟）</label>
+          <input type="number" value="6" min="1" max="30">
+        </div>
+        <div class="form-group">
+          <label>作者</label>
+          <input type="text" value="水库编辑团队">
+        </div>
+        <div class="form-group">
+          <label>自定义摘要 <span class="sublabel">· 留空则自动截取正文前 120 字</span></label>
+          <textarea rows="2" placeholder="文章摘要..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───── MODULE: 每日 60s 音频 ───── -->
+<div class="module-view" id="mod-audio">
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-icon teal">🎙️</div><div><div class="kpi-value">7</div><div class="kpi-label">本周音频</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon green">▶️</div><div><div class="kpi-value">3,240</div><div class="kpi-label">总播放量</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon blue">⏱</div><div><div class="kpi-value">84%</div><div class="kpi-label">完播率</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon orange">📅</div><div><div class="kpi-value">1</div><div class="kpi-label">待录制</div></div></div>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>日期</th><th>标题</th><th>时长</th><th>播放量</th><th>完播率</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr><td>05.27</td><td>为什么高山泉水更甜</td><td>60"</td><td>486</td><td>87%</td><td><span class="tag green">已发布</span></td><td><a>编辑</a> · <a>预览</a></td></tr>
+      <tr><td>05.26</td><td>冰水真的对身体不好吗</td><td>60"</td><td>512</td><td>82%</td><td><span class="tag green">已发布</span></td><td><a>编辑</a> · <a>预览</a></td></tr>
+      <tr><td>05.25</td><td>TDS 值到底是什么</td><td>60"</td><td>398</td><td>91%</td><td><span class="tag green">已发布</span></td><td><a>编辑</a> · <a>预览</a></td></tr>
+      <tr><td>05.24</td><td>每天八杯水是伪科学吗</td><td>60"</td><td>623</td><td>78%</td><td><span class="tag green">已发布</span></td><td><a>编辑</a> · <a>预览</a></td></tr>
+      <tr><td>05.23</td><td>水的味道从哪里来</td><td>60"</td><td>445</td><td>85%</td><td><span class="tag green">已发布</span></td><td><a>编辑</a> · <a>预览</a></td></tr>
+      <tr><td>05.28</td><td>矿泉水里有虫子吗</td><td>—</td><td>—</td><td>—</td><td><span class="tag gray">待录制</span></td><td><a>编辑</a></td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:16px"><button class="btn btn-primary btn-sm">＋ 新建 60s</button></div>
+</div>
+
+<!-- ───── MODULE: 短视频 ───── -->
+<div class="module-view" id="mod-videos">
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-icon teal">▶️</div><div><div class="kpi-value">23</div><div class="kpi-label">视频总数</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon green">👁</div><div><div class="kpi-value">18.7k</div><div class="kpi-label">总播放量</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon blue">📊</div><div><div class="kpi-value">62%</div><div class="kpi-label">完播率</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon orange">📝</div><div><div class="kpi-value">2</div><div class="kpi-label">草稿</div></div></div>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>视频标题</th><th>分类</th><th>时长</th><th>播放量</th><th>上传日期</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr><td>长白山水源地实拍</td><td><span class="tag teal">SOURCE</span></td><td>0:45</td><td>3,240</td><td>05-25</td><td><span class="tag green">已发布</span></td><td><a>编辑</a> · <a>预览</a></td></tr>
+      <tr><td>显微镜下的矿泉水</td><td><span class="tag teal">QUALITY</span></td><td>0:52</td><td>5,120</td><td>05-22</td><td><span class="tag green">已发布</span></td><td><a>编辑</a> · <a>预览</a></td></tr>
+      <tr><td>如何品出水的甜度</td><td><span class="tag teal">CULTURE</span></td><td>0:38</td><td>2,890</td><td>05-20</td><td><span class="tag green">已发布</span></td><td><a>编辑</a> · <a>预览</a></td></tr>
+      <tr><td>一滴水的旅程（动画）</td><td><span class="tag teal">SOURCE</span></td><td>0:58</td><td>1,560</td><td>05-18</td><td><span class="tag gray">草稿</span></td><td><a>编辑</a></td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:16px"><button class="btn btn-primary btn-sm">＋ 上传视频</button></div>
+</div>
+
+<!-- ───── MODULE: 标签分类管理 ───── -->
+<div class="module-view" id="mod-categories">
+  <h3 style="font-family:var(--serif-en);font-size:15px;margin-bottom:14px;font-weight:500">内容标签体系</h3>
+  <table class="data-table">
+    <thead><tr><th>标签名 (EN)</th><th>标签名 (CN)</th><th>文章数</th><th>视频数</th><th>音频数</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">SOURCE</td><td>水源</td><td>12</td><td>5</td><td>2</td><td><span class="tag green">启用</span></td><td><a>编辑</a> · <a>停用</a></td></tr>
+      <tr><td class="mono">QUALITY</td><td>水质</td><td>10</td><td>4</td><td>1</td><td><span class="tag green">启用</span></td><td><a>编辑</a> · <a>停用</a></td></tr>
+      <tr><td class="mono">HEALTH</td><td>饮水健康</td><td>9</td><td>6</td><td>2</td><td><span class="tag green">启用</span></td><td><a>编辑</a> · <a>停用</a></td></tr>
+      <tr><td class="mono">CULTURE</td><td>水与文化</td><td>7</td><td>3</td><td>1</td><td><span class="tag green">启用</span></td><td><a>编辑</a> · <a>停用</a></td></tr>
+      <tr><td class="mono">BODY</td><td>身体与水</td><td>6</td><td>3</td><td>1</td><td><span class="tag green">启用</span></td><td><a>编辑</a> · <a>停用</a></td></tr>
+      <tr><td class="mono">SEASON</td><td>季节饮水</td><td>4</td><td>2</td><td>0</td><td><span class="tag green">启用</span></td><td><a>编辑</a> · <a>停用</a></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ───── MODULE: 商品关联库 ───── -->
+<div class="module-view" id="mod-products-ref">
+  <h3 style="font-family:var(--serif-en);font-size:15px;margin-bottom:14px;font-weight:500">可关联商品列表</h3>
+  <table class="data-table">
+    <thead><tr><th>SKU</th><th>商品名</th><th>规格</th><th>水源地</th><th>关联文章数</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">SKU-NF5L</td><td>农夫山泉天然水</td><td>5L/桶</td><td>长白山 · 莫涯泉</td><td>5</td><td><a>编辑</a></td></tr>
+      <tr><td class="mono">SKU-YB45</td><td>怡宝纯净水</td><td>4.5Lx4/箱</td><td>广东万绿湖</td><td>3</td><td><a>编辑</a></td></tr>
+      <tr><td class="mono">SKU-LS189</td><td>崂山矿泉水</td><td>18.9L/桶</td><td>青岛崂山 · 深层花岗岩裂隙水</td><td>4</td><td><a>编辑</a></td></tr>
+      <tr><td class="mono">SKU-HD5L</td><td>恒大冰泉低钠水</td><td>5L/桶</td><td>长白山 · 银龙泉</td><td>2</td><td><a>编辑</a></td></tr>
+      <tr><td class="mono">SKU-JT15</td><td>景田百岁山</td><td>15L/桶</td><td>惠州罗浮山</td><td>2</td><td><a>编辑</a></td></tr>
+    </tbody>
+  </table>
+</div>
+
+  </div><!-- .main-body -->
+</main>
+
+</div><!-- .layout -->
+
+<!-- ═══════════════ PREVIEW MODAL ═══════════════ -->
+<div class="modal-overlay" id="previewModal" onclick="closePreview(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>手机端预览</h3>
+      <button class="modal-close" onclick="closePreview()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="preview-hero"><div class="ph-texture"></div></div>
+      <div class="preview-tag" id="pv-tag">SOURCE</div>
+      <div class="preview-title" id="pv-title">每一滴水，都曾翻越群山</div>
+      <div class="preview-sub" id="pv-sub">The journey of a single drop from cloud to glass</div>
+      <div class="preview-body" id="pv-body">
+        水是地球上最常见的物质之一，但每一滴水的旅程，都足以写成一部史诗。从云层凝结到落在高山之巅，从渗透岩层到汇入地下暗河——这段旅程可能长达数千年。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Module switching */
+function switchModule(name){
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.module-view').forEach(el=>el.classList.remove('active'));
+  const navItem=document.querySelector(`[data-module="${name}"]`);
+  if(navItem)navItem.classList.add('active');
+  const mod=document.getElementById('mod-'+name);
+  if(mod)mod.classList.add('active');
+  const titles={articles:'Articles',editor:'Editor',audio:'每日 60s',videos:'短视频',categories:'标签分类','products-ref':'商品关联库'};
+  document.getElementById('moduleTitle').textContent=titles[name]||name;
+  const actions={
+    articles:'<button class="btn btn-outline btn-sm">📥 导出</button><button class="btn btn-primary btn-sm" onclick="switchModule(\'editor\')">＋ 新建文章</button>',
+    editor:'<button class="btn btn-outline btn-sm" onclick="switchModule(\'articles\')">← 返回列表</button><button class="btn btn-primary btn-sm" onclick="saveArticle()">💾 保存</button><button class="btn btn-outline btn-sm" onclick="previewCurrentArticle()">👁 预览</button>',
+    audio:'<button class="btn btn-primary btn-sm">＋ 新建 60s</button>',
+    videos:'<button class="btn btn-primary btn-sm">＋ 上传视频</button>',
+    categories:'<button class="btn btn-primary btn-sm">＋ 新建标签</button>',
+    'products-ref':'<button class="btn btn-outline btn-sm">📥 同步商品</button>'
+  };
+  document.getElementById('headerActions').innerHTML=actions[name]||'';
+
+  // Load articles when on articles view
+  if (name === 'articles') loadArticles();
+}
+
+/* ═══════════════ API: Save Article ═══════════════ */
+async function saveArticle() {
+  const titleCn = document.querySelector('.title-field')?.value?.trim();
+  if (!titleCn) return alert('请输入中文标题');
+
+  const btn = document.querySelector('#headerActions .btn-primary');
+  btn.textContent = '保存中...';
+  btn.disabled = true;
+
+  const tags = [];
+  document.querySelectorAll('.tag-pill.selected').forEach(p => {
+    const text = p.textContent.trim();
+    const en = text.split('·')[0]?.trim();
+    if (en) tags.push(en);
+  });
+
+  const data = {
+    titleCn,
+    titleEn: document.querySelector('.subtitle-field')?.value?.trim() || '',
+    body: document.querySelector('.editor-body')?.innerHTML || document.querySelector('.editor-body')?.textContent || '',
+    tags,
+    coverImage: uploadedCoverUrl,
+    readTime: parseInt(document.querySelector('[type="number"]')?.value) || 5,
+    status: document.querySelector('select')?.value || 'draft'
+  };
+
+  try {
+    const res = await fetch('/api/articles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if (result.id) {
+      alert('✅ 保存成功！');
+      switchModule('articles');
+    } else {
+      alert('❌ 保存失败: ' + (result.error || '未知错误'));
+    }
+  } catch(e) {
+    alert('❌ 网络错误: ' + e.message);
+  }
+  btn.textContent = '💾 保存';
+  btn.disabled = false;
+}
+
+/* ═══════════════ API: Load Articles ═══════════════ */
+async function loadArticles() {
+  try {
+    const res = await fetch('/api/articles?status=all');
+    const articles = (await res.json()).articles || [];
+
+    // Update KPI
+    const kpiValues = document.querySelectorAll('#mod-articles .kpi-value');
+    if (kpiValues.length >= 4) {
+      kpiValues[0].textContent = articles.length;
+      kpiValues[1].textContent = articles.filter(a => a.status === 'published').length;
+      kpiValues[2].textContent = articles.filter(a => a.status === 'draft').length;
+    }
+
+    // Find the container after filter-bar
+    const filterBar = document.querySelector('#mod-articles .filter-bar');
+    if (!filterBar) return;
+
+    // Remove old article rows
+    let next = filterBar.nextElementSibling;
+    while (next && next.classList.contains('article-row')) {
+      const toRemove = next;
+      next = next.nextElementSibling;
+      toRemove.remove();
+    }
+
+    // Add article rows
+    const statusMap = { published: 'green', draft: 'gray' };
+    articles.forEach(a => {
+      const tag = JSON.parse(a.tags || '[]')[0] || 'SOURCE';
+      const row = document.createElement('div');
+      row.className = 'article-row';
+      row.style.opacity = a.status === 'draft' ? '0.5' : '1';
+      row.onclick = () => switchModule('editor');
+      row.innerHTML = `
+        <div class="ar-img"><div style="width:100%;height:100%;background:linear-gradient(160deg,var(--teal),var(--aqua) 60%,var(--spring))"></div></div>
+        <div class="ar-info">
+          <div class="ar-title">${a.title_cn}</div>
+          <div class="ar-sub">${a.title_en}</div>
+          <div class="ar-meta">
+            <span class="tag teal">${tag}</span>
+            <span>${(a.published_at||a.created_at||'').substring(0,10)}</span>
+            <span>${a.read_time} min read</span>
+            ${a.status==='draft'?'<span class="tag gray">草稿</span>':''}
+          </div>
+        </div>
+        <div class="ar-actions">
+          <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();previewArticleByData(${JSON.stringify(a).replace(/"/g,'&quot;')})">👁</button>
+          <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();switchModule('editor')">✏️</button>
+        </div>`;
+      filterBar.after(row);
+    });
+
+    // Remove old load more button
+    const loadMore = document.querySelector('#mod-articles div[style*="text-align:center"]');
+    // Keep it
+  } catch(e) { console.log('加载文章失败', e.message); }
+}
+
+function previewCurrentArticle() {
+  const titleCn = document.querySelector('.title-field')?.value?.trim() || '(无标题)';
+  const titleEn = document.querySelector('.subtitle-field')?.value?.trim() || '';
+  const tags = [];
+  document.querySelectorAll('.tag-pill.selected').forEach(p => {
+    const text = p.textContent.trim();
+    const en = text.split('·')[0]?.trim();
+    if (en) tags.push(en);
+  });
+  const tag = tags[0] || 'SOURCE';
+  const body = document.querySelector('.editor-body')?.textContent?.substring(0,200) || '';
+  document.getElementById('pv-tag').textContent = tag;
+  document.getElementById('pv-title').textContent = titleCn;
+  document.getElementById('pv-sub').textContent = titleEn;
+  document.getElementById('pv-body').textContent = body;
+  document.getElementById('previewModal').classList.add('show');
+}
+</script>
+
+/* ═══════════════ Interaction Handlers ═══════════════ */
+function closePreview(e){
+  if(e&&e.target!==document.getElementById('previewModal'))return;
+  document.getElementById('previewModal').classList.remove('show');
+}
+
+let uploadedCoverUrl = '';
+
+function removeCover(){
+  document.getElementById('coverPreview').style.display='none';
+  document.getElementById('uploadZone').style.display='block';
+  uploadedCoverUrl = '';
+}
+
+async function handleCoverUpload(input){
+  if(!input.files||!input.files[0]) return;
+  const file = input.files[0];
+  console.log('上传图片:', file.name, (file.size/1024).toFixed(1)+'KB');
+
+  // 读取为 base64
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    const base64 = e.target.result;
+
+    // 显示预览
+    const preview = document.getElementById('coverPreview');
+    preview.innerHTML = '<div class="remove-btn" onclick="removeCover()">×</div><img src="'+base64+'" alt="封面预览">';
+    preview.style.display = 'block';
+    document.getElementById('uploadZone').style.display = 'none';
+
+    // 上传到服务器
+    try {
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({image: base64})
+      });
+      const data = await res.json();
+      if (data.url) {
+        uploadedCoverUrl = data.url;
+        console.log('上传成功:', data.url);
+      }
+    } catch(e) {
+      console.error('上传失败:', e);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function addProduct(name,source){
+  const container=document.getElementById('linkedProducts');
+  const div=document.createElement('div');
+  div.className='product-link-item';
+  div.innerHTML=`<div class="pl-img"></div><div class="pl-info"><div class="pl-name">${name}</div><div class="pl-spec">${source}</div></div><span class="pl-remove" onclick="this.parentElement.remove()">×</span>`;
+  container.appendChild(div);
+}
+function filterProducts(query){
+  document.querySelectorAll('#productDropdown .sd-item').forEach(item=>{
+    item.style.display=item.textContent.toLowerCase().includes(query.toLowerCase())?'flex':'none';
+  });
+}
+
+// Attach tag click handlers
+document.querySelectorAll('.tag-pill').forEach(pill=>{
+  pill.addEventListener('click',function(){this.classList.toggle('selected')});
+});
+</script>
+
+</body>
+</html>

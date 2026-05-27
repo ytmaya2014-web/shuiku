@@ -1,0 +1,56 @@
+.container { padding-bottom: 40rpx; }
+
+/* ─── Hero ─── */
+.shop-hero { padding: 24rpx; }
+.shop-hero-inner {
+  padding: 40rpx 32rpx; border-radius: 28rpx; color: #fff;
+  background: linear-gradient(135deg, #14A3B8, #0D7377);
+}
+.shop-hero-title { font-size: 36rpx; font-weight: 700; margin-bottom: 8rpx; font-family: Georgia, serif; }
+.shop-hero-desc { font-size: 22rpx; opacity: .8; }
+
+/* ─── Categories ─── */
+.shop-cats { padding: 0 24rpx; margin-bottom: 28rpx; white-space: nowrap; }
+.shop-cat {
+  display: inline-block; padding: 16rpx 32rpx; border-radius: 36rpx;
+  font-size: 24rpx; font-weight: 500; margin-right: 14rpx;
+  background: #fff; color: #5A7A7C; border: 2rpx solid #D8EAEC;
+}
+.shop-cat.active { background: #14A3B8; color: #fff; border-color: #14A3B8; }
+
+/* ─── Product grid ─── */
+.shop-grid { padding: 0 24rpx; display: flex; flex-wrap: wrap; gap: 20rpx; }
+.prod-card {
+  width: calc(50% - 10rpx); background: #fff; border-radius: 20rpx;
+  overflow: hidden; border: 2rpx solid #D8EAEC; position: relative;
+}
+.prod-img {
+  height: 260rpx; background: linear-gradient(160deg, #0D7377, #14A3B8 60%, #7BC67E);
+  position: relative;
+}
+.prod-source {
+  position: absolute; bottom: 14rpx; left: 14rpx;
+  font-size: 16rpx; color: #fff; background: rgba(0,0,0,.3);
+  padding: 4rpx 14rpx; border-radius: 16rpx;
+}
+.prod-body { padding: 20rpx; }
+.prod-name { font-size: 28rpx; font-weight: 600; margin-bottom: 4rpx; font-family: Georgia, serif; }
+.prod-spec { font-size: 20rpx; color: #8CA6A8; margin-bottom: 14rpx; }
+.prod-price { display: flex; align-items: baseline; gap: 4rpx; }
+.price-num { font-size: 34rpx; font-weight: 700; color: #0B5E61; font-family: Georgia, serif; }
+.price-unit { font-size: 20rpx; color: #8CA6A8; }
+.prod-add {
+  position: absolute; bottom: 20rpx; right: 20rpx;
+  width: 60rpx; height: 60rpx; border-radius: 50%;
+  background: #14A3B8; color: #fff; font-size: 36rpx;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4rpx 16rpx rgba(20,163,184,.3);
+}
+
+/* ─── Guide ─── */
+.guide-card {
+  margin: 40rpx 24rpx; padding: 28rpx; text-align: center;
+  background: #E4F2F3; border-radius: 20rpx;
+}
+.guide-title { font-size: 28rpx; font-weight: 600; color: #0B5E61; margin-bottom: 6rpx; font-family: Georgia, serif; }
+.guide-desc { font-size: 22rpx; color: #5A7A7C; }

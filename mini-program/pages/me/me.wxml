@@ -1,0 +1,79 @@
+<view class="container">
+
+  <!-- Profile header -->
+  <view class="my-header">
+    <view class="my-avatar">陈</view>
+    <view class="my-name">{{userName}}</view>
+    <view class="my-id">ID: SK2024003872</view>
+  </view>
+
+  <!-- Balance card -->
+  <view class="balance-card">
+    <view class="balance-label">水卡余额</view>
+    <view class="balance-amount">¥{{balance}}</view>
+    <view class="balance-actions">
+      <button
+        wx:for="{{rechargeOptions}}"
+        wx:key="*this"
+        class="recharge-btn {{item === 1000 ? 'primary' : ''}}"
+        bindtap="handleRecharge"
+        data-amount="{{item}}"
+      >{{item >= 1000 ? '¥' + item : '¥' + item}}</button>
+    </view>
+  </view>
+
+  <!-- Quick menu -->
+  <view class="my-menu">
+    <view class="my-menu-item" bindtap="toggleAddresses">
+      <view class="mm-icon">📍</view>
+      <view class="mm-label">地址管理</view>
+      <view class="mm-sub">{{addresses.length}} 个地址</view>
+    </view>
+    <view class="my-menu-item">
+      <view class="mm-icon">❤️</view>
+      <view class="mm-label">我的收藏</view>
+      <view class="mm-sub">12 篇文章</view>
+    </view>
+    <view class="my-menu-item">
+      <view class="mm-icon">🔔</view>
+      <view class="mm-label">消息通知</view>
+      <view class="mm-sub">3 条未读</view>
+    </view>
+    <view class="my-menu-item">
+      <view class="mm-icon">💬</view>
+      <view class="mm-label">联系客服</view>
+      <view class="mm-sub">在线客服</view>
+    </view>
+  </view>
+
+  <!-- Address list -->
+  <view wx:if="{{showAddresses}}" class="addr-section">
+    <view class="addr-section-header">
+      <text class="addr-section-title">地址管理</text>
+      <text class="addr-section-add">＋ 新增地址</text>
+    </view>
+    <view wx:for="{{addresses}}" wx:key="id" class="addr-card">
+      <view class="addr-tag {{item.tag === '家' ? 'home' : item.tag === '公司' ? 'office' : ''}}">{{item.tag}}</view>
+      <view class="addr-name">{{item.name}}</view>
+      <view class="addr-phone">{{item.phone}}</view>
+      <view class="addr-text">{{item.address}}</view>
+    </view>
+  </view>
+
+  <!-- Recent orders -->
+  <view class="recent-section">
+    <view class="recent-hd">
+      <text class="recent-title">最近订单</text>
+      <text class="recent-all">查看全部 →</text>
+    </view>
+    <view wx:for="{{recentOrders}}" wx:key="id" class="recent-order">
+      <view class="ro-img"></view>
+      <view class="ro-info">
+        <view class="ro-name">{{item.user_name || '订单'}}</view>
+        <view class="ro-date">{{item.statusLabel}} · {{item.created_at}}</view>
+      </view>
+      <view class="ro-price">¥{{item.total_amount}}</view>
+    </view>
+  </view>
+
+</view>

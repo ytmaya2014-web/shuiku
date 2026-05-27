@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水库 · CMS 登录</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'DM Sans',-apple-system,sans-serif;
+  background:#F4F9FA;color:#1A3B3C;
+  height:100vh;display:flex;align-items:center;justify-content:center;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 30% 10%,rgba(20,163,184,.04),transparent 60%),
+             radial-gradient(ellipse 60% 80% at 70% 90%,rgba(123,198,126,.03),transparent 50%);
+}
+.login-box{
+  background:#fff;border-radius:20px;padding:40px 36px;width:380px;max-width:90vw;
+  box-shadow:0 8px 40px rgba(11,94,97,.08);border:1px solid #D8EAEC;
+  text-align:center;position:relative;z-index:1;
+}
+.logo{
+  font-family:'Noto Serif SC','Songti SC',serif;font-size:28px;font-weight:600;
+  color:#0B5E61;margin-bottom:4px;display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.logo .drop{
+  width:12px;height:20px;background:linear-gradient(180deg,#14A3B8,#0B5E61);
+  border-radius:50% 50% 50% 50%/30% 30% 70% 70%;display:inline-block;
+  animation:dropPulse 3s ease-in-out infinite;
+}
+@keyframes dropPulse{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(2px) scaleY(1.4)}}
+.sub{font-family:'Playfair Display',Georgia,serif;font-size:13px;color:#8CA6A8;margin-bottom:32px;font-style:italic}
+.form-group{margin-bottom:16px;text-align:left}
+.form-group label{display:block;font-size:11px;font-weight:600;color:#5A7A7C;margin-bottom:6px;letter-spacing:.04em}
+.form-group input{
+  width:100%;padding:12px 16px;border:1px solid #D8EAEC;border-radius:10px;
+  font-size:14px;font-family:'DM Sans',sans-serif;color:#1A3B3C;
+  background:#F4F9FA;outline:none;transition:.25s;
+}
+.form-group input:focus{border-color:#14A3B8;background:#fff}
+.btn{
+  width:100%;padding:13px;border:none;border-radius:10px;
+  font-size:14px;font-weight:600;cursor:pointer;transition:.25s;
+  font-family:'DM Sans',sans-serif;margin-top:8px;
+  background:linear-gradient(135deg,#14A3B8,#0D7377);color:#fff;
+}
+.btn:hover{box-shadow:0 4px 16px rgba(13,115,119,.3);transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.error{color:#E8734A;font-size:11px;margin-top:8px;display:none;text-align:center}
+</style>
+</head>
+<body>
+<div class="login-box">
+  <div class="logo"><span class="drop"></span>水库</div>
+  <div class="sub">Content Management System</div>
+  <form onsubmit="handleLogin(event)">
+    <div class="form-group">
+      <label>账号</label>
+      <input type="text" id="username" value="admin" placeholder="输入账号" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>密码</label>
+      <input type="password" id="password" placeholder="输入密码" autocomplete="current-password">
+    </div>
+    <div class="error" id="errorMsg">账号或密码错误</div>
+    <button type="submit" class="btn" id="loginBtn">登 录</button>
+  </form>
+</div>
+<script>
+async function handleLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  const err = document.getElementById('errorMsg');
+  err.style.display = 'none';
+  btn.textContent = '登录中...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        username: document.getElementById('username').value,
+        password: document.getElementById('password').value
+      })
+    });
+    const data = await res.json();
+    if (data.editor) {
+      // Set cookie with token
+      document.cookie = 'shuiku_token=' + data.editor.id + ';path=/;max-age=86400';
+      window.location.href = '/cms';
+    } else {
+      err.style.display = 'block';
+      err.textContent = data.error || '登录失败';
+    }
+  } catch(ex) {
+    err.style.display = 'block';
+    err.textContent = '网络错误，请重试';
+  }
+  btn.textContent = '登 录';
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>

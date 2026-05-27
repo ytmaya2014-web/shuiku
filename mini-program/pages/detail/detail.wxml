@@ -1,0 +1,31 @@
+<view class="container" wx:if="{{article}}">
+
+  <!-- Cover image -->
+  <view class="detail-cover">
+    <view class="detail-cover-bg"></view>
+    <view class="detail-cover-overlay">
+      <view class="detail-tag">{{tagName}}</view>
+    </view>
+  </view>
+
+  <!-- Title area -->
+  <view class="detail-header">
+    <view class="detail-title">{{article.title_cn}}</view>
+    <view class="detail-sub" wx:if="{{article.title_en}}">{{article.title_en}}</view>
+    <view class="detail-meta">
+      <text>{{article.author}}</text>
+      <text> · </text>
+      <text>{{article.published_at}}</text>
+      <text> · </text>
+      <text>{{article.read_time}} MIN READ</text>
+    </view>
+  </view>
+
+  <!-- Body -->
+  <view class="detail-body">
+    <text>{{articleBody}}</text>
+  </view>
+
+</view>
+
+<view wx:else class="loading-state">💧 加载中...</view>

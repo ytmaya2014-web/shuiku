@@ -1,0 +1,153 @@
+/* ═══════════════ 水库 · 全局样式 · 精密自然 ═══════════════ */
+
+page {
+  --deep: #0B5E61;
+  --teal: #0D7377;
+  --aqua: #14A3B8;
+  --spring: #7BC67E;
+  --mist: #B8DFE2;
+  --foam: #E4F2F3;
+  --bg: #F4F9FA;
+  --surface: #FFFFFF;
+  --text: #1A3B3C;
+  --text2: #5A7A7C;
+  --text3: #8CA6A8;
+  --border: #D8EAEC;
+  --warn: #E8734A;
+  --warn-bg: #FDF0EB;
+
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 28rpx;
+  color: #1A3B3C;
+  background-color: #F4F9FA;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+/* ─── 通用按钮 ─── */
+.btn-primary {
+  padding: 14rpx 32rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(135deg, #14A3B8, #0D7377);
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 600;
+  border: none;
+}
+.btn-outline {
+  padding: 14rpx 32rpx;
+  border-radius: 16rpx;
+  background: #fff;
+  border: 2rpx solid #D8EAEC;
+  color: #5A7A7C;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+.btn-warn {
+  padding: 14rpx 32rpx;
+  border-radius: 16rpx;
+  background: #FDF0EB;
+  border: 2rpx solid #f5d5c5;
+  color: #E8734A;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+/* ─── 通用标签 ─── */
+.tag {
+  display: inline-block;
+  padding: 4rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tag-teal { background: #E4F2F3; color: #0D7377; }
+.tag-green { background: #E8F5E9; color: #5B9A5F; }
+.tag-orange { background: #FDF0EB; color: #E8734A; }
+.tag-gray { background: #F0F0F0; color: #888; }
+
+/* ─── KPI 卡片 ─── */
+.kpi-row {
+  display: flex;
+  gap: 20rpx;
+  padding: 0 24rpx;
+  margin-bottom: 28rpx;
+}
+.kpi-card {
+  flex: 1;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 28rpx 24rpx;
+  border: 2rpx solid #D8EAEC;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+.kpi-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+}
+.kpi-icon-teal { background: #E4F2F3; }
+.kpi-icon-green { background: #E8F5E9; }
+.kpi-icon-orange { background: #FDF0EB; }
+.kpi-icon-blue { background: #E3F2FD; }
+.kpi-value {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #1A3B3C;
+  line-height: 1.1;
+}
+.kpi-label {
+  font-size: 20rpx;
+  color: #8CA6A8;
+  margin-top: 4rpx;
+}
+
+/* ─── 数据表格 ─── */
+.data-table {
+  width: 100%;
+  background: #fff;
+  border-radius: 24rpx;
+  overflow: hidden;
+  border: 2rpx solid #D8EAEC;
+  font-size: 24rpx;
+}
+.data-table-header {
+  display: flex;
+  padding: 22rpx 24rpx;
+  background: #F4F9FA;
+  border-bottom: 2rpx solid #D8EAEC;
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #8CA6A8;
+  text-transform: uppercase;
+  letter-spacing: 2rpx;
+}
+.data-table-row {
+  display: flex;
+  padding: 20rpx 24rpx;
+  border-bottom: 2rpx solid #E4F2F3;
+}
+.data-table-row:last-child { border-bottom: none; }
+
+/* ─── 卡片 ─── */
+.card {
+  background: #fff;
+  border-radius: 24rpx;
+  border: 2rpx solid #D8EAEC;
+  padding: 28rpx;
+}
+
+/* ─── 加载状态 ─── */
+.loading {
+  text-align: center;
+  padding: 120rpx 40rpx;
+  color: #8CA6A8;
+  font-size: 28rpx;
+}
